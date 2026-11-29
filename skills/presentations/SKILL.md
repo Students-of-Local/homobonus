@@ -47,11 +47,11 @@ Done when no slide exceeds one primary visual/table plus concise takeaways, and 
 
 ## 3. Build the HTML deck and export PDF
 
-1. Copy `templates/business-deck.html` as the starting point for self-contained 16:9 decks. Keep CSS clean, legible, and print-ready (`@page { size: 1280px 720px; margin: 0; }`).
-2. Render to PDF when requested using `scripts/make_pdf.py`:
+1. Copy `skills/presentations/templates/business-deck.html` as the starting point for self-contained 16:9 decks. Keep CSS clean, legible, and print-ready (`@page { size: 1280px 720px; margin: 0; }`).
+2. Render to PDF when requested using `skills/presentations/scripts/make_pdf.py`:
 
 ```bash
-python3 skills/presentations/scripts/make_pdf.py path/to/deck.html path/to/deck.pdf
+python3 <homobonus-dir>/skills/presentations/scripts/make_pdf.py path/to/deck.html path/to/deck.pdf
 ```
 
 3. **Verify before reporting done**:

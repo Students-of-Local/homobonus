@@ -11,7 +11,7 @@ description: >-
 ---
 # Suppliers and Procurement
 
-Find, vet, compare, and manage physical-goods manufacturers, wholesalers, and key vendors with apples-to-apples landed cost math and tight quality controls. Use `references/supplier-rfq-template.md` for structured RFQs, compute all unit costs and reorder points via `skills/business-finance/scripts/biz_calc.py`, check import/product agencies in `skills/state-law/references/federal-business-agencies.md`, and review supply contracts via `skills/business-law/SKILL.md`.
+Find, vet, compare, and manage physical-goods manufacturers, wholesalers, and key vendors with apples-to-apples landed cost math and tight quality controls. Use `skills/suppliers/references/supplier-rfq-template.md` for structured RFQs, compute all unit costs and reorder points via `skills/business-finance/scripts/biz_calc.py`, check import/product agencies in `skills/state-law/references/federal-business-agencies.md`, and review supply contracts via `skills/business-law/SKILL.md`.
 
 ## 1. Define product spec and sourcing route
 
@@ -40,7 +40,7 @@ Done when every finalist has passed entity, compliance, and physical sample veri
 
 ## 3. Issue an RFQ and compare true landed cost
 
-Use `references/supplier-rfq-template.md` so every supplier quotes on identical specifications, packaging, quantities (for example 500 / 2,000 / 5,000 tiers), and **Incoterms 2020**:
+Use `skills/suppliers/references/supplier-rfq-template.md` so every supplier quotes on identical specifications, packaging, quantities (for example 500 / 2,000 / 5,000 tiers), and **Incoterms 2020**:
 
 - **EXW (Ex Works)**: buyer pays and bears risk from factory door (highest buyer logistics burden).
 - **FOB (Free On Board, named port)**: supplier clears export customs and loads onto the vessel; buyer controls ocean/air freight, insurance, and US import clearance. Often gives the best cost transparency and freight control for importers.
@@ -50,7 +50,7 @@ Use `references/supplier-rfq-template.md` so every supplier quotes on identical 
 Compute apples-to-apples landed cost for every quote with `skills/business-finance/scripts/biz_calc.py`:
 
 ```bash
-python3 skills/business-finance/scripts/biz_calc.py landed-cost \
+python3 <homobonus-dir>/skills/business-finance/scripts/biz_calc.py landed-cost \
   --unit-price <PRICE> --quantity <QTY> --freight <FREIGHT> \
   --tariff-rate <RATE> --customs-fees <FEES> --insurance <INS> \
   --packaging-per-unit <PKG> --tooling <TOOLING> --defect-rate <DEFECT> \
@@ -74,7 +74,7 @@ Before issuing a Purchase Order (PO) or Supply Agreement (cross-check `skills/bu
 - **Dual-sourcing & reorder point**: qualify a backup supplier for any SKU over 20% of revenue. Calculate safety stock and reorder triggers with:
 
 ```bash
-python3 skills/business-finance/scripts/biz_calc.py reorder \
+python3 <homobonus-dir>/skills/business-finance/scripts/biz_calc.py reorder \
   --daily-sales <AVG> --lead-time-days <LEAD> \
   --max-daily-sales <MAX_SALES> --max-lead-time-days <MAX_LEAD> \
   --on-hand <CURRENT_STOCK>

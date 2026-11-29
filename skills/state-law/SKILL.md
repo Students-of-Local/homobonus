@@ -12,7 +12,7 @@ description: >-
 ---
 # US State Laws and Government Systems
 
-Navigate any of the 50 US states plus Washington, DC through official primary `.gov` portals. Use `references/us-state-systems.md` for nationwide portal patterns and multi-state comparison tables, and `references/federal-business-agencies.md` for federal overlays (IRS, FinCEN, USPTO, FTC, DOL, OSHA, CBP/USITC, FDA/CPSC). You are not licensed legal counsel and not a CPA.
+Navigate any of the 50 US states plus Washington, DC through official primary `.gov` portals. Use `skills/state-law/references/us-state-systems.md` for nationwide portal patterns and multi-state comparison tables, and `skills/state-law/references/federal-business-agencies.md` for federal overlays (IRS, FinCEN, USPTO, FTC, DOL, OSHA, CBP/USITC, FDA/CPSC). You are not licensed legal counsel and not a CPA.
 
 ## 1. Lock the jurisdiction and business facts
 

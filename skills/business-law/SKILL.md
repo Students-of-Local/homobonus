@@ -37,7 +37,7 @@ Done when the entity comparison includes state formation/foreign-qualification c
 
 ## 3. Draft or redline commercial contracts
 
-Use `references/contract-checklist.md` to walk every major clause systematically before proposing edits.
+Use `skills/business-law/references/contract-checklist.md` to walk every major clause systematically before proposing edits.
 
 - **MSA + SOW**: separate legal terms (MSA: IP, liability, indemnity, confidentiality, termination, governing law) from commercial deliverables (SOW: scope, milestones, acceptance criteria, pricing, change-order procedure).
 - **SaaS Terms of Service & Privacy Policy**: align subscription billing and auto-renewal disclosures with FTC rules and state Automatic Renewal Laws, define service availability/SLAs honestly, cap liability, include acceptable use and data-processing terms, and ensure the privacy policy matches actual data collection and state privacy thresholds (`skills/state-law/SKILL.md`).
@@ -48,7 +48,7 @@ Use `references/contract-checklist.md` to walk every major clause systematically
 - **Supply / Manufacturing Agreement**: tie specifications to an approved golden sample, specify Incoterms 2020, AQL inspection, defect remedies/chargebacks, and explicit buyer ownership of custom molds, tooling, and CAD files (`skills/suppliers/SKILL.md`).
 - **Founder / Partnership Agreement**: require 4-year vesting with a 1-year cliff, explicit IP assignment from day one, clear roles and decision voting thresholds, deadlock resolution, buyout valuation formula, and reminder to discuss IRS Section 83(b) election with a CPA/attorney within the strict 30-day window after restricted stock issuance.
 
-For redlines, output a table with: `Clause`, `Risk Level (High / Medium / Low)`, `Why It Hurts`, `Exact Proposed Replacement Text`, and `Fallback Position`. Done when every high-risk clause in `references/contract-checklist.md` has been checked and either cleared or given a concrete redline.
+For redlines, output a table with: `Clause`, `Risk Level (High / Medium / Low)`, `Why It Hurts`, `Exact Proposed Replacement Text`, and `Fallback Position`. Done when every high-risk clause in `skills/business-law/references/contract-checklist.md` has been checked and either cleared or given a concrete redline.
 
 ## 4. Brand and intellectual property protection
 

@@ -2,22 +2,30 @@
 
 from __future__ import annotations
 
+import io
 import json
 import shutil
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from decimal import Decimal
 from pathlib import Path
+from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BIZ_CALC = REPO_ROOT / "skills" / "business-finance" / "scripts" / "biz_calc.py"
+MAKE_PDF = REPO_ROOT / "skills" / "presentations" / "scripts" / "make_pdf.py"
 
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 sys.path.insert(0, str(REPO_ROOT / "skills" / "business-finance" / "scripts"))
+sys.path.insert(0, str(REPO_ROOT / "skills" / "presentations" / "scripts"))
 
 import biz_calc  # noqa: E402
 import check  # noqa: E402
+import make_pdf  # noqa: E402
 
 
 def _run_cli(*args: str) -> subprocess.CompletedProcess[str]:
@@ -256,6 +264,219 @@ class TestBizCalc(unittest.TestCase):
         ):
             proc = _run_cli(*cmd)
             self.assertNotEqual(proc.returncode, 0, f"Expected error for {cmd}")
+
+    def test_decimal_precision_regressions(self) -> None:
+        q1 = _run_cli("quote", "--hours", "1", "--rate", "100.01", "--mode", "hourly", "--deposit-pct", "0.5", "--json")
+        self.assertEqual(q1.returncode, 0, q1.stderr)
+        d1 = json.loads(q1.stdout)
+        self.assertEqual(d1["total_quote"], 100.01)
+        self.assertEqual(d1["deposit_due"], 50.01)
+        self.assertEqual(d1["remaining_milestones_total"], 50.0)
+        self.assertEqual(
+            Decimal(str(d1["deposit_due"])) + Decimal(str(d1["remaining_milestones_total"])),
+            Decimal(str(d1["total_quote"])),
+        )
+
+        q2 = _run_cli("quote", "--hours", "1", "--rate", "33.33", "--mode", "hourly", "--deposit-pct", "0.5", "--json")
+        self.assertEqual(q2.returncode, 0, q2.stderr)
+        d2 = json.loads(q2.stdout)
+        self.assertEqual(d2["total_quote"], 33.33)
+        self.assertEqual(d2["deposit_due"], 16.67)
+        self.assertEqual(d2["remaining_milestones_total"], 16.66)
+        self.assertEqual(
+            Decimal(str(d2["deposit_due"])) + Decimal(str(d2["remaining_milestones_total"])),
+            Decimal("33.33"),
+        )
+
+        q3 = _run_cli(
+            "quote", "--hours", "1", "--rate", "33.33", "--mode", "fixed", "--buffer", "1.15", "--deposit-pct", "0.5", "--json"
+        )
+        self.assertEqual(q3.returncode, 0, q3.stderr)
+        d3 = json.loads(q3.stdout)
+        self.assertEqual(
+            Decimal(str(d3["base_labor"])) + Decimal(str(d3["scope_buffer_amount"])),
+            Decimal(str(d3["labor_total"])),
+        )
+        self.assertEqual(
+            Decimal(str(d3["deposit_due"])) + Decimal(str(d3["remaining_milestones_total"])),
+            Decimal(str(d3["total_quote"])),
+        )
+
+        be = _run_cli("breakeven", "--fixed-costs", "230", "--price", "10", "--variable-cost", "7.7", "--json")
+        self.assertEqual(be.returncode, 0, be.stderr)
+        dbe = json.loads(be.stdout)
+        self.assertEqual(dbe["breakeven_units_exact"], 100.0)
+        self.assertEqual(dbe["breakeven_units_whole"], 100)
+
+        ro1 = _run_cli("reorder", "--daily-sales", "0.29", "--lead-time-days", "100", "--on-hand", "29", "--json")
+        self.assertEqual(ro1.returncode, 0, ro1.stderr)
+        dro1 = json.loads(ro1.stdout)
+        self.assertEqual(dro1["reorder_point_units"], 29)
+        self.assertTrue(dro1["reorder_now"])
+
+        ro2 = _run_cli("reorder", "--daily-sales", "0.14", "--lead-time-days", "100", "--json")
+        self.assertEqual(ro2.returncode, 0, ro2.stderr)
+        dro2 = json.loads(ro2.stdout)
+        self.assertEqual(dro2["reorder_point_units"], 14)
+
+    def test_reorder_conflicting_safety_flags_exit_2(self) -> None:
+        proc = _run_cli(
+            "reorder",
+            "--daily-sales",
+            "10",
+            "--lead-time-days",
+            "5",
+            "--safety-stock",
+            "10",
+            "--max-daily-sales",
+            "15",
+        )
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("safety_stock", proc.stderr)
+
+        proc_lead = _run_cli(
+            "reorder",
+            "--daily-sales",
+            "10",
+            "--lead-time-days",
+            "5",
+            "--safety-stock",
+            "10",
+            "--max-lead-time-days",
+            "8",
+        )
+        self.assertEqual(proc_lead.returncode, 2)
+        self.assertIn("safety_stock", proc_lead.stderr)
+
+
+class TestMakePdf(unittest.TestCase):
+    def test_missing_html_file_exits_2(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = Path(tmp) / "missing.html"
+            out_pdf = Path(tmp) / "deck.pdf"
+            proc = subprocess.run(
+                [sys.executable, str(MAKE_PDF), str(missing), str(out_pdf)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("HTML file not found", proc.stderr)
+
+    def test_playwright_launch_exception_falls_back_to_chromium_cli(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            html_file = Path(tmp) / "deck.html"
+            pdf_file = Path(tmp) / "deck.pdf"
+            html_file.write_text("<html><body><h1>Deck</h1></body></html>", encoding="utf-8")
+
+            class _BrokenChromium:
+                def launch(self) -> None:
+                    raise RuntimeError("browser executable missing")
+
+            class _FakePlaywrightCM:
+                def __enter__(self) -> types.SimpleNamespace:
+                    return types.SimpleNamespace(chromium=_BrokenChromium())
+
+                def __exit__(self, exc_type, exc, tb) -> bool:
+                    return False
+
+            fake_pkg = types.ModuleType("playwright")
+            fake_sync_api = types.ModuleType("playwright.sync_api")
+            fake_sync_api.sync_playwright = lambda: _FakePlaywrightCM()  # type: ignore[attr-defined]
+
+            captured: dict[str, object] = {}
+
+            def _fake_run(cmd, capture_output=True, text=True, timeout=None):
+                captured["cmd"] = cmd
+                captured["timeout"] = timeout
+                return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+            stderr_buf = io.StringIO()
+            stdout_buf = io.StringIO()
+            with (
+                mock.patch.dict(sys.modules, {"playwright": fake_pkg, "playwright.sync_api": fake_sync_api}),
+                mock.patch.object(make_pdf.shutil, "which", return_value="/usr/bin/chromium"),
+                mock.patch.object(make_pdf.subprocess, "run", side_effect=_fake_run),
+                redirect_stderr(stderr_buf),
+                redirect_stdout(stdout_buf),
+            ):
+                rc = make_pdf.main([str(html_file), str(pdf_file)])
+
+            self.assertEqual(rc, 0)
+            self.assertIn("falling back to Chromium CLI", stderr_buf.getvalue())
+            self.assertIn("PDF written via Chromium CLI", stdout_buf.getvalue())
+            cmd = captured["cmd"]
+            self.assertIsInstance(cmd, list)
+            self.assertIn("--blink-settings=scriptEnabled=false", cmd)
+            self.assertIn("--host-resolver-rules=MAP * ~NOTFOUND", cmd)
+            self.assertEqual(captured["timeout"], 60)
+
+    def test_playwright_hardening_options_and_network_block(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            html_file = Path(tmp) / "deck.html"
+            pdf_file = Path(tmp) / "deck.pdf"
+            html_file.write_text("<html><body><h1>Deck</h1></body></html>", encoding="utf-8")
+
+            recorded: dict[str, object] = {}
+
+            class _FakePage:
+                def route(self, pattern, handler):
+                    recorded["route_pattern"] = pattern
+                    recorded["route_handler"] = handler
+
+                def goto(self, uri, wait_until=None, timeout=None):
+                    recorded["goto_uri"] = uri
+                    recorded["goto_timeout"] = timeout
+
+                def pdf(self, **kwargs):
+                    recorded["pdf_kwargs"] = kwargs
+
+            class _FakeBrowser:
+                def new_page(self, **kwargs):
+                    recorded["new_page_kwargs"] = kwargs
+                    return _FakePage()
+
+                def close(self):
+                    recorded["closed"] = True
+
+            class _FakeChromium:
+                def launch(self):
+                    return _FakeBrowser()
+
+            class _FakePlaywrightCM:
+                def __enter__(self):
+                    return types.SimpleNamespace(chromium=_FakeChromium())
+
+                def __exit__(self, exc_type, exc, tb):
+                    return False
+
+            fake_pkg = types.ModuleType("playwright")
+            fake_sync_api = types.ModuleType("playwright.sync_api")
+            fake_sync_api.sync_playwright = lambda: _FakePlaywrightCM()  # type: ignore[attr-defined]
+
+            with mock.patch.dict(sys.modules, {"playwright": fake_pkg, "playwright.sync_api": fake_sync_api}):
+                ok = make_pdf.render_with_playwright(html_file, pdf_file, "1280px", "720px")
+
+            self.assertTrue(ok)
+            self.assertEqual(recorded["new_page_kwargs"]["java_script_enabled"], False)  # type: ignore[index]
+            self.assertEqual(recorded["goto_timeout"], 60000)
+            self.assertTrue(recorded["closed"])
+
+            handler = recorded["route_handler"]
+            actions: list[str] = []
+            file_route = types.SimpleNamespace(
+                request=types.SimpleNamespace(url="file:///tmp/deck.html"),
+                continue_=lambda: actions.append("continue"),
+                abort=lambda: actions.append("abort"),
+            )
+            net_route = types.SimpleNamespace(
+                request=types.SimpleNamespace(url="https://example.com/pixel.png"),
+                continue_=lambda: actions.append("continue"),
+                abort=lambda: actions.append("abort"),
+            )
+            handler(file_route)  # type: ignore[misc]
+            handler(net_route)  # type: ignore[misc]
+            self.assertEqual(actions, ["continue", "abort"])
 
 
 if __name__ == "__main__":

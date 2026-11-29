@@ -21,21 +21,34 @@ def render_with_playwright(html_path: Path, pdf_path: Path, width: str, height: 
         return False
 
     uri = html_path.resolve().as_uri()
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        try:
-            page = browser.new_page(viewport={"width": 1280, "height": 720})
-            page.goto(uri, wait_until="networkidle")
-            page.pdf(
-                path=str(pdf_path),
-                width=width,
-                height=height,
-                print_background=True,
-                margin={"top": "0", "right": "0", "bottom": "0", "left": "0"},
-                prefer_css_page_size=True,
-            )
-        finally:
-            browser.close()
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            try:
+                page = browser.new_page(
+                    viewport={"width": 1280, "height": 720},
+                    java_script_enabled=False,
+                )
+                page.route(
+                    "**/*",
+                    lambda route: route.continue_()
+                    if route.request.url.startswith("file://")
+                    else route.abort(),
+                )
+                page.goto(uri, wait_until="networkidle", timeout=60000)
+                page.pdf(
+                    path=str(pdf_path),
+                    width=width,
+                    height=height,
+                    print_background=True,
+                    margin={"top": "0", "right": "0", "bottom": "0", "left": "0"},
+                    prefer_css_page_size=True,
+                )
+            finally:
+                browser.close()
+    except Exception as exc:
+        print(f"note: Playwright PDF render failed ({exc}); falling back to Chromium CLI", file=sys.stderr)
+        return False
     return True
 
 
@@ -54,11 +67,16 @@ def render_with_chromium_cli(html_path: Path, pdf_path: Path) -> bool:
         binary,
         "--headless=new",
         "--disable-gpu",
+        "--blink-settings=scriptEnabled=false",
+        "--host-resolver-rules=MAP * ~NOTFOUND",
         "--no-pdf-header-footer",
         f"--print-to-pdf={pdf_path.resolve()}",
         html_path.resolve().as_uri(),
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError("Chromium PDF export timed out after 60s") from exc
     if proc.returncode != 0:
         raise RuntimeError(f"Chromium PDF export failed (exit {proc.returncode}): {proc.stderr.strip()}")
     return True

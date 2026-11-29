@@ -50,7 +50,9 @@ LOCAL_PATH_PATTERNS = (
 )
 
 EM_EN_DASH_RE = re.compile(r"[\u2013\u2014]")
-SKILL_REF_RE = re.compile(r"(?<![A-Za-z0-9_./-])(skills/[a-z0-9-]+/(?:SKILL\.md|(?:references|templates|scripts)/[A-Za-z0-9._-]+))")
+SKILL_REF_RE = re.compile(
+    r"(?:(?<![A-Za-z0-9_./-])|(?<=<homobonus-dir>/))(skills/[a-z0-9-]+/(?:SKILL\.md|(?:references|templates|scripts)/[A-Za-z0-9._-]+))"
+)
 LOCAL_ASSET_REF_RE = re.compile(r"(?<![A-Za-z0-9_./-])((?:references|templates|scripts)/[A-Za-z0-9._-]+)")
 TOKEN_ALNUM_RE = re.compile(r"[a-z0-9]+")
 TOKEN_ALPHA_RE = re.compile(r"[a-z]+")
@@ -200,12 +202,11 @@ def run_checks(root: Path = REPO_ROOT, extra_blocked_tokens: Iterable[str] = ())
             if not (root / ref).is_file():
                 errors.append(f"{rel}: referenced file does not exist: {ref}")
 
-        # Check local references/templates/scripts paths
+        # Enforce single root-relative convention: reject bare references/templates/scripts paths
         for ref in sorted(set(LOCAL_ASSET_REF_RE.findall(text))):
-            # Skip matches that are part of an already-checked skills/<name>/<ref> path
-            if (skill_dir / ref).is_file() or (root / ref).is_file():
-                continue
-            errors.append(f"{rel}: referenced asset does not exist: {ref}")
+            errors.append(
+                f"{rel}: bare relative asset path must use root-relative 'skills/<name>/...' convention: {ref}"
+            )
 
     # 4. Zero em/en dashes outside code fences in every SKILL.md and references/*.md
     dash_targets: list[Path] = []

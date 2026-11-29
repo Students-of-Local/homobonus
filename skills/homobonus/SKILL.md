@@ -12,7 +12,7 @@ description: >-
 ---
 # Homobonus
 
-Practical business operations, US state-system navigation, commercial contracts, finance, sales, procurement, management, and executive presentations. Route every request to the matching sub-skill below, and enforce the six core rules across every domain.
+Practical business operations, US state-system navigation, commercial contracts, finance, sales, procurement, management, and executive presentations. Route every request to the matching sub-skill below, and enforce the six core rules across every domain. All relative `skills/...` paths resolve from the Homobonus installation root (`<homobonus-dir>`).
 
 ## 1. Route the request
 
