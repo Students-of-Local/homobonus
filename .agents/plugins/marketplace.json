@@ -1,0 +1,20 @@
+{
+  "name": "students-of-local",
+  "interface": {
+    "displayName": "Students of Local"
+  },
+  "plugins": [
+    {
+      "name": "homobonus",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Business & Productivity"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "students-of-local",
+  "description": "Open-source skill suites from Students of Local",
+  "owner": {
+    "name": "Students of Local",
+    "url": "https://github.com/Students-of-Local"
+  },
+  "plugins": [
+    {
+      "name": "homobonus",
+      "source": "./",
+      "description": "Open-source business skill suite for AI assistants: US state law and government portal navigation, business law and contracts, business finance with deterministic calculators, management, marketing, sales, suppliers, and executive presentations."
+    }
+  ]
+}
