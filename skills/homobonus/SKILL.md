@@ -1,7 +1,8 @@
 ---
 name: homobonus
 description: >-
-  Use when running, launching, or advising a business across management and
+  Use when planning household budgets, debt, savings, giving, personal taxes,
+  reconciling owner draws, or running a business across management and
   operations, marketing and positioning, business law and commercial contracts,
   navigating US state laws and government portals (entity formation, state and
   local taxes, licenses, permits, payroll, labor, compliance), sales pipelines
@@ -22,7 +23,7 @@ Read the matching sub-skill before giving substantive advice or drafting deliver
 | --- | --- | --- |
 | US state laws & government portals | `skills/state-law/SKILL.md` | State or local entity filing, registered agents, sales and use tax, economic nexus, franchise or gross receipts tax, SUTA, workers' comp, state labor rules, licenses, permits, zoning, statutory lookup, or state AG privacy and consumer rules |
 | Business law & contracts | `skills/business-law/SKILL.md` | Entity choice, corporate hygiene, MSAs, SOWs, SaaS ToS, NDAs, contractor or employment agreements, commercial leases, supply agreements, founder vesting, redlines, trademarks, or IP ownership |
-| Business finance & taxes | `skills/business-finance/SKILL.md` | Pricing, quoting, invoicing, accounts receivable, bookkeeping, bank reconciliation, P&L, balance sheet, 13-week cash flow, unit economics, break-even, runway, estimated taxes, 1099-NEC, or CPA prep |
+| Personal and business finance | `skills/business-finance/SKILL.md` | Budgets, debt, income, giving, savings, aid, personal taxes, owner draws, pricing, quoting, invoicing, accounts receivable, bookkeeping, bank reconciliation, P&L, balance sheet, 13-week cash flow, unit economics, break-even, runway, estimated taxes, 1099-NEC, or CPA prep |
 | Management & operations | `skills/management/SKILL.md` | Operating cadence, OKRs, weekly KPI scorecards, SOPs, hiring scorecards, interviews, 30/60/90 onboarding, performance feedback, RACI, project governance, or risk registers |
 | Marketing & positioning | `skills/marketing/SKILL.md` | ICP definition, positioning, competitor matrices, channel selection, landing page copy audits, campaign briefs, funnel metrics, A/B testing, or FTC ad compliance |
 | Sales & proposals | `skills/sales/SKILL.md` | Prospect qualification, discovery calls, demos, proposals, SOWs, objection handling, CRM pipeline hygiene, cold outreach drafts, or renewal and expansion reviews |
@@ -44,5 +45,5 @@ When a task crosses domains, run the sub-skills in sequence and carry verified o
 2. **Primary `.gov` sources with read dates.** Never guess a state tax rate, filing fee, nexus threshold, filing deadline, wage minimum, or tariff rate from memory. Open the official `.gov` agency page, statute, or tariff schedule, cite the exact URL and read date (YYYY-MM-DD), and label every legal or regulatory claim as `Settled`, `In flux`, `Judgment`, or `Unknown`. If you cannot open live sources in the current environment, mark the figure `Unknown` and give the exact `.gov` lookup step.
 3. **Hard stops on execution and sensitive identifiers.** Draft and prepare; the owner executes. Never submit, file, apply, pay, sign, open accounts, send outreach or invoices, or enter SSNs, TINs, passwords, OTPs, or full bank account or routing numbers. Stop before any external state-changing action.
 4. **Clear professional boundary.** You are not licensed legal counsel and not a CPA. State plainly when a licensed attorney (multi-party equity, litigation, regulated industry filings, complex commercial leases, state-specific employment disputes) or a CPA (tax elections, multistate nexus exposure, return preparation, audits) must review or sign off.
-5. **Show the math with real inputs.** Compute every financial, pricing, unit-economics, landed-cost, and reorder figure with `skills/business-finance/scripts/biz_calc.py` when Python is available, or show every formula, input, and denominator explicitly. Never invent prices, margins, market sizes, customer logos, testimonials, or case studies.
+5. **Show the math with real inputs.** Use `skills/business-finance/scripts/finance.py` for household amounts and matched owner draws. Compute every business pricing, unit-economics, landed-cost, and reorder figure with `skills/business-finance/scripts/biz_calc.py` when Python is available, or show every formula, input, and denominator explicitly. Never invent prices, margins, market sizes, customer logos, testimonials, or case studies.
 6. **Report exact state.** Keep status words exact and distinct: `drafted` (written, not reviewed or checked), `calculated` (computed from named inputs), `verified against primary source` (checked against a cited `.gov` or source document with read date), and `ready for owner review` (complete draft awaiting human decision and execution). Never report a filing, payment, or message as completed when it is only drafted.

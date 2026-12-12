@@ -1,0 +1,133 @@
+# Official sources for the aid skill. Each URL was read on 2026-11-27 unless a note says otherwise.
+
+[sources.sai2627]
+title = "U.S. Department of Education, 2026-27 Student Aid Index (SAI) and Pell Grant Eligibility Guide (v1.1)"
+url = "https://fsapartners.ed.gov/sites/default/files/2025-06/202627StudentAidIndexSAIandPellGrantEligibilityGuide.pdf"
+
+[sources.sai2728]
+title = "U.S. Department of Education, 2027-28 Student Aid Index (SAI) and Pell Grant Eligibility Guide (June 2026)"
+url = "https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf"
+
+[sources.gen2601]
+title = "FSA Dear Colleague Letter GEN-26-01, 2026-27 Federal Pell Grant Maximum and Minimum Award Amounts"
+url = "https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2026-01-30/2026-27-federal-pell-grant-maximum-and-minimum-award-amounts"
+
+[sources.avg2627]
+title = "2026-27 FSA Handbook, Application and Verification Guide, Chapter 3: Student Aid Index (SAI) and Pell Grant Eligibility"
+url = "https://fsapartners.ed.gov/sites/default/files/2026-2027/2026-2027_Federal_Student_Aid_Handbook/_knowledge-center_fsa-handbook_2026-2027_application-and-verification-guide_ch3-student-aid-index-sai-and-pell-grant-eligibility.pdf"
+
+[sources.fafsa2627]
+title = "Federal Student Aid, 2026-27 FAFSA form (PDF)"
+url = "https://studentaid.gov/sites/default/files/2026-27-fafsa-form.pdf"
+
+[sources.fafsa2728]
+title = "Federal Student Aid, 2027-28 FAFSA form (PDF)"
+url = "https://studentaid.gov/sites/default/files/2027-28-fafsa-form.pdf"
+
+[sources.fr_fafsa2627]
+title = "Federal Register 2026-12462, 2026-27 FAFSA deadline dates (91 FR 37096, June 22, 2026)"
+url = "https://www.federalregister.gov/documents/full_text/text/2026/06/22/2026-12462.txt"
+
+[sources.ea_beta2728]
+title = "FSA Electronic Announcement, 2027-28 FAFSA Beta Testing Plan (updated Sept. 23, 2026)"
+url = "https://fsapartners.ed.gov/knowledge-center/library/electronic-announcements/2026-07-21/2027-28-fafsa-beta-testing-plan-updated-sept-23-2026"
+
+[sources.fsa_id]
+title = "Federal Student Aid, create a StudentAid.gov account (FSA ID)"
+url = "https://studentaid.gov/fsa-id/create-account/launch"
+
+[sources.fafsa_online]
+title = "Federal Student Aid, the online FAFSA form"
+url = "https://studentaid.gov/h/apply-for-aid/fafsa"
+
+[sources.studentaid_scholarships]
+title = "Federal Student Aid, Finding and Applying for Scholarships"
+url = "https://studentaid.gov/understand-aid/types/scholarships"
+
+[sources.careeronestop_scholarships]
+title = "CareerOneStop (U.S. Department of Labor), Scholarship Finder"
+url = "https://www.careeronestop.org/Toolkit/Training/find-scholarships.aspx"
+
+[sources.fpg_aspe]
+title = "HHS ASPE, Poverty Guidelines"
+url = "https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines"
+
+[sources.fpg2026]
+title = "Federal Register 2026-00755, Annual Update of the HHS Poverty Guidelines (91 FR 1797, Jan. 15, 2026)"
+url = "https://www.federalregister.gov/documents/full_text/text/2026/01/15/2026-00755.txt"
+
+[sources.fpg2025]
+title = "Federal Register 2025-01377, Annual Update of the HHS Poverty Guidelines (Jan. 17, 2025)"
+url = "https://www.federalregister.gov/documents/full_text/text/2025/01/17/2025-01377.txt"
+
+[sources.fpg2024]
+title = "Federal Register 2024-00796, Annual Update of the HHS Poverty Guidelines (89 FR 2961, Jan. 17, 2024)"
+url = "https://www.federalregister.gov/documents/full_text/text/2024/01/17/2024-00796.txt"
+
+[sources.wic2627]
+title = "Federal Register 2026-08323, WIC Income Eligibility Guidelines, July 1, 2026 to June 30, 2027 (91 FR 23050)"
+url = "https://www.federalregister.gov/documents/full_text/text/2026/04/29/2026-08323.txt"
+
+[sources.meals2627]
+title = "Federal Register 2026-06842, Child Nutrition Programs: Income Eligibility Guidelines, July 1, 2026 to June 30, 2027 (91 FR 17933)"
+url = "https://www.federalregister.gov/documents/full_text/text/2026/04/09/2026-06842.txt"
+
+[sources.fns_snap]
+title = "USDA FNS, SNAP Eligibility (limits Oct. 1, 2026 to Sept. 30, 2027)"
+url = "https://www.fns.usda.gov/snap/recipient/eligibility"
+
+[sources.pa_snap]
+title = "PA DHS, SNAP Income Limits (effective Oct. 1, 2026)"
+url = "https://www.pa.gov/agencies/dhs/resources/snap/snap-income-limits"
+
+[sources.pa_snap_release]
+title = "PA DHS newsroom, Increases to SNAP benefit amounts following annual adjustment"
+url = "https://www.pa.gov/agencies/dhs/newsroom/increases-to-snap-benefit-amounts-following-annual-adjustment"
+
+[sources.pa_fpig]
+title = "PA DHS, Federal Poverty Income Guidelines (Medicaid, CHIP and SNAP charts)"
+url = "https://www.pa.gov/agencies/dhs/resources/data-reports/federal-poverty-income-guidelines"
+
+[sources.pa_chip]
+title = "PA DHS, CHIP Income Guidelines Chart (income effective March 1, 2026)"
+url = "https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/chip/eligibility-and-benefits/documents/chip-income-guideline-chart.pdf"
+
+[sources.pa_liheap]
+title = "PA DHS, Apply for the Low Income Home Energy Assistance Program (LIHEAP)"
+url = "https://www.pa.gov/services/dhs/apply-for-the-low-income-home-energy-assistance-program-liheap"
+
+[sources.compass]
+title = "PA COMPASS, apply for health and human services"
+url = "https://www.compass.dhs.pa.gov/home/#/"
+
+[sources.pheaa_grant]
+title = "PHEAA, PA State Grant Program"
+url = "https://www.pheaa.org/grants/state-grant-program/"
+
+[sources.pheaa_release]
+title = "PHEAA press release, July 30, 2026 (2026-27 PA State Grant maximum)"
+url = "https://www.pheaa.org/documents/press-releases/ph/073026.pdf"
+
+[sources.ftc_scholarship]
+title = "FTC Consumer Advice, How To Avoid Scholarship and Financial Aid Scams"
+url = "https://consumer.ftc.gov/articles/how-avoid-scholarship-and-financial-aid-scams"
+
+[sources.ftc_grants]
+title = "FTC Consumer Advice, Government Grant Scams"
+url = "https://consumer.ftc.gov/articles/government-grant-scams"
+
+[sources.ftc_report]
+title = "FTC, ReportFraud.ftc.gov"
+url = "https://reportfraud.ftc.gov/"
+
+[sources.fns_wic]
+title = "USDA FNS, WIC Eligibility"
+url = "https://www.fns.usda.gov/wic/applicant-participant/eligibility"
+
+[sources.fns_wic_tool]
+title = "USDA FNS, WIC Eligibility Tool (find a local WIC office)"
+url = "https://www.fns.usda.gov/wic/eligibility-tool"
+
+[sources.fns_meals_apply]
+title = "USDA FNS, School Meals Model Application (how families apply)"
+url = "https://www.fns.usda.gov/cn/applying-free-and-reduced-price-school-meals"

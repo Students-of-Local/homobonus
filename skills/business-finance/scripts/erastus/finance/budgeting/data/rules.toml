@@ -1,0 +1,29 @@
+# Rules of thumb used by the budgeting skill. None of these is an official rule; every output
+# that uses one labels it "rule of thumb" and names who popularized it when known.
+
+[sources.cfpb_emergency]
+title = "CFPB, An essential guide to building an emergency fund"
+url = "https://www.consumerfinance.gov/an-essential-guide-to-building-an-emergency-fund/"
+
+[sources.all_your_worth]
+title = "Elizabeth Warren and Amelia Warren Tyagi, All Your Worth: The Ultimate Lifetime Money Plan (Free Press, 2005)"
+url = ""
+unverified = true  # a book, not an official source; the kit did not read it page by page
+
+[rule_50_30_20]
+needs = 50
+wants = 30
+savings_and_debt = 20
+label = "50/30/20 is a rule of thumb, popularized by Elizabeth Warren and Amelia Warren Tyagi in All Your Worth (2005). It is a reference point, not a rule."
+src = "all_your_worth"
+at = "the book's 50/30/20 split of after-tax income"
+rule_of_thumb = true
+
+[emergency_fund]
+starter_dollars = 500
+months = [1, 3, 6]
+label = "A $500 starter fund and 3 to 6 months of essential expenses are each a rule of thumb, not an official rule."
+cfpb = "The CFPB says the amount you need depends on your situation: think about the unexpected expenses you have had and what they cost."
+src = "cfpb_emergency"
+at = "section How much do I need in it?"
+rule_of_thumb = true

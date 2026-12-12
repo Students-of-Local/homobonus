@@ -1,0 +1,34 @@
+# HHS poverty guidelines, annual dollars, household sizes 1 to 8, then the printed add-on per person.
+# "other" is the 48 contiguous states and DC (the SAI guide's "Other" also covers territories and
+# foreign addresses). tests/test_aid.py parses the Federal Register text in tests/fixtures/aid and
+# checks every cell here against it.
+
+[fpg.2026]
+src = "fpg2026"
+at = "91 FR 1797-1798, tables for the 48 contiguous states and DC, Alaska and Hawaii"
+other = [15960, 21640, 27320, 33000, 38680, 44360, 50040, 55720]
+other_add = 5680
+alaska = [19950, 27050, 34150, 41250, 48350, 55450, 62550, 69650]
+alaska_add = 7100
+hawaii = [18360, 24890, 31420, 37950, 44480, 51010, 57540, 64070]
+hawaii_add = 6530
+
+[fpg.2025]
+src = "fpg2025"
+at = "FR Doc 2025-01377, tables for the 48 contiguous states and DC, Alaska and Hawaii"
+other = [15650, 21150, 26650, 32150, 37650, 43150, 48650, 54150]
+other_add = 5500
+alaska = [19550, 26430, 33310, 40190, 47070, 53950, 60830, 67710]
+alaska_add = 6880
+hawaii = [17990, 24320, 30650, 36980, 43310, 49640, 55970, 62300]
+hawaii_add = 6330
+
+[fpg.2024]
+src = "fpg2024"
+at = "89 FR 2961-2963, tables for the 48 contiguous states and DC, Alaska and Hawaii"
+other = [15060, 20440, 25820, 31200, 36580, 41960, 47340, 52720]
+other_add = 5380
+alaska = [18810, 25540, 32270, 39000, 45730, 52460, 59190, 65920]
+alaska_add = 6730
+hawaii = [17310, 23500, 29690, 35880, 42070, 48260, 54450, 60640]
+hawaii_add = 6190
