@@ -645,7 +645,7 @@ class Federal:
 
     def final_screens(self) -> None:
         r, f, s = self.r, self.f, self.fed["screens"]
-        wages = r.get("f1040.1z") + r.get("sse_tp.6") + r.get("sse_sp.6")
+        wages = _sum(f["w2"], "box5") + r.get("sse_tp.6") + r.get("sse_sp.6")
         if wages > s["addl_medicare"][self.status]:
             r.flag("refuse", "form_8959", "Wages and self-employment income are over the Additional Medicare Tax threshold; Form 8959 is needed.", self.cite("screens"))
         inv = r.get("f1040.2b") + r.get("f1040.3b") + r.get("f1040.7")

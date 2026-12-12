@@ -10,6 +10,7 @@ import copy
 from datetime import date
 from decimal import Decimal
 
+DEFAULT_YEAR = 2025
 NUM = "number"
 BOOL = "bool"
 STR = "string"
@@ -170,13 +171,15 @@ def reconcile(f):
     """Reject conflicts before federal, state or local calculations can start."""
     joint = f["filing_status"] == "mfj"
     people = ["taxpayer", "spouse"] if joint else ["taxpayer"]
-    year = f.get("year", 2025)
+    year = f.get("year", DEFAULT_YEAR)
     pa = f.get("pa", {})
     if "main_home_us" not in f or any("ssn_valid" not in f[o] for o in people):
         yield "Confirm main_home_us and each filer's SSN validity. Omit identifiers."
     for person in [f["taxpayer"], f.get("spouse", {}), *f.get("dependents", [])]:
         if person.get("dob") and date.fromisoformat(person["dob"]).year > year:
             yield "Birth date after return year. Check the date."
+    if any(not d.get("ssn_valid") or d.get("months_lived") != 12 for d in f.get("dependents", [])):
+        yield "Dependent validity or partial-year residence requires human review."
     dependents = [(" ".join(d.get("name", "").casefold().split()), d["dob"]) for d in f.get("dependents", [])]
     if len(set(dependents)) != len(dependents):
         yield "Duplicate dependent. Confirm each name and birth date."
@@ -191,7 +194,7 @@ def reconcile(f):
         gross = sum(Decimal(str(b.get("gross_receipts", 0))) for b in businesses)
         nec = sum(Decimal(str(d.get("box1", 0))) for d in f.get("f1099nec", [])
                   if d.get("owner", "taxpayer") == owner)
-        if businesses and gross < nec:
+        if gross < nec:
             yield f"Reconcile {owner} gross receipts with all 1099-NEC forms before computing."
         if any(b.get("car_actual") and b.get("business_miles") for b in businesses):
             yield "Choose one vehicle method per business before computing."
@@ -200,6 +203,9 @@ def reconcile(f):
         student = row.get("student")
         if student not in people or student in students or not {"half_time", "graduate"} <= row.keys():
             yield "Confirm the 1098-T student and boxes 8 and 9. Multiple schools per student need human review."
+        if row.get("half_time") and not row.get("graduate") and (
+                row.get("aotc_years_claimed", -1) < 0 or not {"completed_four_years", "felony_drug"} <= row.keys()):
+            yield "Confirm previous education claims, four-year completion and felony answers for each student."
         students.add(student)
     if (pa.get("out_of_state_muni_interest") or any(i.get("box8") for i in f.get("f1099int", []))
             or any(d.get("box12") for d in f.get("f1099div", []))):
@@ -212,7 +218,7 @@ def reconcile(f):
 def normalize(facts: dict) -> dict:
     """Fill defaults so the engine can read every key. Validation must pass first."""
     f = copy.deepcopy(facts)
-    f.setdefault("year", 2025)
+    f.setdefault("year", DEFAULT_YEAR)
     for who in ("taxpayer", "spouse"):
         p = f.get(who)
         if p is None:
@@ -221,8 +227,6 @@ def normalize(facts: dict) -> dict:
         p.setdefault("can_be_claimed", False)
         p.setdefault("full_time_student", False)
     for d in f.setdefault("dependents", []):
-        d.setdefault("months_lived", 12)
-        d.setdefault("ssn_valid", True)
         d.setdefault("full_time_student", False)
         d.setdefault("disabled", False)
         d.setdefault("kind", "qualifying_child")
@@ -236,13 +240,8 @@ def normalize(facts: dict) -> dict:
     for key in ("f1099int", "f1099div", "f1099nec", "f1099g", "businesses"):
         for item in f[key]:
             item.setdefault("owner", "taxpayer")
-    for t in f["f1098t"]:
-        t.setdefault("aotc_years_claimed", 0)
-        t.setdefault("completed_four_years", False)
-        t.setdefault("felony_drug", False)
     for key in ("deductions", "payments", "pa", "local"):
         f.setdefault(key, {})
-    f["local"].setdefault("municipality", "ERIE CITY")
     return f
 
 

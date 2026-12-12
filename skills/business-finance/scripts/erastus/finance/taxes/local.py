@@ -103,13 +103,14 @@ class Local:
 
     def lst(self, owner: str, earned: int, home: dict) -> None:
         """LST is levied by the place of work. The engine assumes all of the person's earned
-        income came from one work municipality: the first W-2's, else the home municipality."""
+        income came from one confirmed municipality across W-2 and business records."""
         r, f = self.r, self.f
         ws = [w for w in f["w2"] if w["owner"] == owner]
         withheld = whole(sum(D(w.get("lst_withheld", 0)) for w in ws))
         if not ws and earned == 0:
             return
-        work = ((ws[0].get("work_municipality") if ws else None) or home["name"]).upper()
+        sources = ws or [b for b in f["businesses"] if b["owner"] == owner]
+        work = sources[0]["work_municipality"]
         if work == home["name"]:
             lm, ls, liem, lies = home["lst_m"], home["lst_s"], home["lie_m"], home["lie_s"]
         else:

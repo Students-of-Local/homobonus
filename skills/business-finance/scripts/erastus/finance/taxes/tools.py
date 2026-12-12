@@ -11,6 +11,7 @@ from __future__ import annotations
 import collections
 import copy
 import dataclasses
+from decimal import Decimal
 import re
 
 from erastus.core.registry import Tool, boolean, integer, num, text
@@ -127,15 +128,8 @@ def start(args: dict, session: dict) -> dict:
     errors = F.validate({k: v for k, v in f.items()})
     if errors:
         return {"error": "; ".join(errors)}
-    words = session["person_words"]
-    if "tax_facts" not in session and _fold(words[0]) != _fold(args["text"]):
+    if _fold(session["person_words"][0]) != _fold(args["text"]):
         return {"error": "Start a fresh host session with this return's profile first."}
-    if "tax_facts" in session:
-        at = next((i for i, message in enumerate(words[1:], 1) if _fold(message) == _fold(args["text"])), None)
-        session["person_words"] = words[at:] if at else (args["text"],)
-    for key in list(session):
-        if key.startswith("tax_"):
-            del session[key]
     session["tax_facts"] = f
     return _ok(session, "profile")
 
@@ -237,6 +231,11 @@ def _code_hint(source: str) -> str:
     return " By its labels the text reads as " + tool + " " + ", ".join(f"{k}={v:g}" for k, v in obj.items()) + "."
 
 
+def _location(words, verb, value):
+    stated = re.findall(rf"\bI {verb} in ([^.;,]+)", _fold(words), re.I)
+    return [s.split(" and work in ")[0] for s in stated] == [_fold(value or "")]
+
+
 def _from_text(tool: str, handler):
     """docs/SPEC-extract.md rule 22: amounts a model enters come with the text they come from, and
     are checked against it as v3 checks them (rules 9 and 20). Coverage (rule 10) runs at tax_compute."""
@@ -245,6 +244,20 @@ def _from_text(tool: str, handler):
         source = " ".join(X.split_documents(str(a.pop("text", "") or "")))
         if not source:
             return {"error": "text is required: the person's words or the document text these amounts come from, exactly as given."}
+        if tool == "business" and not _location(source, "work", a.get("work_municipality")):
+            return {"error": "Confirm the business work municipality with 'I work in MUNICIPALITY.'"}
+        if tool == "529":
+            owner = "my spouse" if a.get("owner") == "spouse" else "I"
+            match = re.fullmatch(rf"{owner} contributed \$((?:\d{{1,3}}(?:,\d{{3}})+|\d+)(?:\.\d{{1,2}})?) "
+                                 r"to ([\w -]+)['’]s 529 plan\.?", source, re.I)
+            if (not match or _fold(match[2]) != _fold(a["beneficiary"])
+                    or Decimal(match[1].replace(",", "")) != Decimal(str(a["amount"]))):
+                return {"error": "Confirm the 529 contribution, owner, amount and beneficiary together."}
+        for entry in session.get("tax_texts", []):
+            if _fold(entry["text"]) == _fold(source) and {tool, entry["tool"]} & {"business", "529"}:
+                if entry["tool"] == tool and entry["used"] == [obj for _, obj in _pieces(tool, a)]:
+                    return _ok(session, f"{tool} already entered")
+                return {"error": "Use a distinct message per business or 529 contribution."}
         problems, used = [], []
         for kind, obj in _pieces(tool, a):
             if not obj:
@@ -258,15 +271,15 @@ def _from_text(tool: str, handler):
             used.append(kept)
         if problems:
             return {"error": "; ".join(problems) + ". Pass only amounts the text states, each under the field its label names." + _code_hint(source)}
-        if tool == "payments":
-            previous = session.setdefault("tax_payment_sources", {})
+        if tool in ("payments", "deductions"):
+            previous = session.setdefault(f"tax_{tool}_sources", {})
             if any(k in previous and previous[k] != _fold(source) for k in a):
-                return {"error": "Multiple sources for one payment. Provide a reconciled annual total in a new return."}
+                return {"error": "Multiple sources for one annual amount. Provide a reconciled annual total in a new return."}
             previous.update(dict.fromkeys(a, _fold(source)))
         out = handler(a, session)
         if "error" not in out:
-            entry = {"text": source, "used": used}
-            if tool != "payments" or entry not in session.get("tax_texts", []):
+            entry = {"text": source, "used": used, "tool": tool}
+            if entry not in session.get("tax_texts", []):
                 session.setdefault("tax_texts", []).append(entry)
         return out
     return checked
@@ -320,8 +333,8 @@ def _start_checked(args: dict, session: dict) -> dict:
         answer = re.findall(rf"\b{field}\s*=\s*(yes|no)\b", words, re.I)
         if len(answer) != 1 or args.get(field) is not (answer[0].lower() == "yes"):
             problems.append(f"Confirm {field}=yes or {field}=no in the profile, without identifiers")
-    if args.get("municipality") and _fold(args["municipality"]) not in _fold(words):
-        problems.append("Confirm the residence municipality in the profile")
+    if not _location(words, "live", args.get("municipality")):
+        problems.append("Confirm the residence with 'I live in MUNICIPALITY.'")
     problems += [p for p in X.about_me_coverage(words, 1)]  # rule 28; rule 29 is checked at tax_compute
     if problems:
         return {"error": "; ".join(problems) + "."}
@@ -358,11 +371,11 @@ def _dependent_checked(args: dict, session: dict) -> dict:
     said = " ".join(a["text"] for a in about)
     args = {**args, **{a: None for a, key in (("full_time_student", "full_time_student"), ("permanently_disabled", "disabled"))
                        if args.get(a) is True and not X.states_true(key, said)}}  # rule 41
-    if args.get("has_ssn") is False and not X._NO_SSN.search(said.lower()):
-        args["has_ssn"] = None  # rule 13: an SSN problem must be stated
-    m = args.get("months_lived_with_you")
-    if m is not None and m != 12 and not re.search(rf"\b{m}\s*(?:full\s+)?months?\b", said, re.I):
-        return {"error": f"months_lived_with_you {m} is not in the person's words. Leave it out if they lived with you all year."}
+    name = re.escape(args["name"].strip())
+    confirmed = re.findall(rf"(?<!\w){name} born {args['dob']} has an? (valid|invalid) SSN "
+                           r"and lived with me (\d+) months?\b", _fold(said), re.I)
+    if confirmed != [("valid" if args["has_ssn"] else "invalid", str(args["months_lived_with_you"]))]:
+        return {"error": "Confirm the dependent's SSN validity and months in the home together, without identifiers."}
     return add_dependent(args, session)
 
 
@@ -382,6 +395,9 @@ def about_coverage(session: dict) -> list[str]:
 def read_document(args: dict, session: dict) -> dict:
     """docs/SPEC-extract.md rule 12: code reads a form's labeled boxes, so the model copies no numbers."""
     text = " ".join(X.split_documents(args["text"]))
+    year = _facts(session).get("year", F.DEFAULT_YEAR)
+    if any(int(stated) != year for stated in X._BARE_YEAR.findall(text)):
+        return {"error": "A document year conflicts with the return. Confirm the original before proceeding."}
     r = X.read_form(text)
     kind = r["kind"]
     if not kind:
@@ -399,17 +415,17 @@ def read_document(args: dict, session: dict) -> dict:
     f = _facts(session)
     facts = dict(r["facts"])
     if kind == "f1098t":
-        if given:  # rule 34: the answers are checked against the person's words, as rule 30 checks counts
-            answers = " ".join(X.split_documents(str(args.get("answers") or "")))
-            if not answers:
-                return {"error": "answers is required with aotc_years_claimed, completed_four_years or felony_drug: the person's words, exactly as given."}
-            kept, problems = X.verify("f1098t_notes", given, answers)
-            problems += [f"{k}: {v} is not what the answers say" for k, v in given.items() if k not in kept and v not in (0, False)]
-            if problems:
-                return {"error": "; ".join(dict.fromkeys(problems)) + "."}
-            facts.update(kept)
+        if given:
+            student = facts.get("student")
+            yes_no = lambda key: "yes" if given.get(key) else "no"
+            expected = (f"{student}: aotc_years_claimed={given.get('aotc_years_claimed')}; "
+                        f"completed_four_years={yes_no('completed_four_years')}; felony_drug={yes_no('felony_drug')}")
+            records = [_fold(m) for m in session["person_words"] if _fold(m).startswith(f"{student}: aotc_years_claimed=")]
+            if not student or len(given) != 3 or records != [expected] or _fold(args.get("answers", "")) != expected:
+                return {"error": "Confirm all three education answers in a separate message for this student."}
+            facts.update(given)
         if seen.get(text_key) is not None:  # the answers for a 1098-T already read go on that form, not on a second one
-            f["f1098t"][seen[text_key]].update(kept)
+            f["f1098t"][seen[text_key]].update(given)
             out = _ok(session, "f1098t answers")
             out["read"] = f["f1098t"][seen[text_key]]
             return out
@@ -490,20 +506,20 @@ _TOOL_DEFS = [
         "spouse_dob": text("YYYY-MM-DD, joint returns"), "spouse_blind": boolean("spouse blind"),
         "municipality": text("PA municipality of residence, e.g. ERIE CITY"),
         "text": text("the person's own words about filing status, birth dates and who lives with them, exactly as given"),
-    }, _start_checked, "erastus-taxes", ["filing_status", "taxpayer_dob", "text", "taxpayer_ssn_valid", "main_home_us"]),
+    }, _start_checked, "erastus-taxes", ["filing_status", "taxpayer_dob", "text", "taxpayer_ssn_valid", "main_home_us", "municipality"]),
     Tool("tax_add_dependent", "Add one dependent.", {
         "name": text("first name"), "dob": text("YYYY-MM-DD"), "relationship": text("son, daughter, niece..."),
         "months_lived_with_you": integer("months in your home in 2025"), "has_ssn": boolean("has a valid SSN"),
         "full_time_student": boolean("full-time student"), "permanently_disabled": boolean("permanently disabled"),
         "kind": text("dependent type", ["qualifying_child", "qualifying_relative"]),
         "text": text("the person's words about this dependent, when not already in tax_start's text"),
-    }, _dependent_checked, "erastus-taxes", ["name", "dob"]),
+    }, _dependent_checked, "erastus-taxes", ["name", "dob", "has_ssn", "months_lived_with_you"]),
     Tool("tax_read_document", "Read one tax form from its text (W-2, 1099, 1098-T, 1098-E, 1098). Code reads the boxes; pass the text exactly as written.", {
         "text": text("the form's text, every box"), "aotc_years_claimed": integer("1098-T only: earlier years an education credit was claimed"),
         "completed_four_years": boolean("1098-T only: finished four years of college before 2025"), "felony_drug": boolean("1098-T only: felony drug conviction"),
         "answers": text("1098-T only: the person's words answering those questions, exactly as given"),
     }, read_document, "erastus-taxes", ["text"]),
-    Tool("tax_add_business", "Add one self-employment business (Schedule C) with its income and costs, and the text they come from.", {**_params(F.BUSINESS), "text": text("the person's words or document text these amounts come from, exactly as given")}, _from_text("business", _add("businesses", F.BUSINESS)), "erastus-taxes", ["gross_receipts", "text"]),
+    Tool("tax_add_business", "Add one self-employment business (Schedule C) with its income and costs, and the text they come from.", {**_params(F.BUSINESS), "text": text("the person's words or document text these amounts come from, exactly as given")}, _from_text("business", _add("businesses", F.BUSINESS)), "erastus-taxes", ["gross_receipts", "text", "work_municipality"]),
     Tool("tax_set_deductions", "Set itemized deductions and adjustments for the year, with the text they come from.", {**_params(F.DEDUCTIONS), "text": text("the person's words or document text these amounts come from, exactly as given")}, _from_text("deductions", set_dict("deductions", F.DEDUCTIONS)), "erastus-taxes", ["text"]),
     Tool("tax_set_payments", "Set estimated payments and PA extras.", {
         **_params(F.PAYMENTS), "pa_ue_expenses_taxpayer": num("PA Schedule UE total"), "pa_ue_expenses_spouse": num("PA Schedule UE total, spouse"),
@@ -555,12 +571,18 @@ def _own_words(t: Tool) -> Tool:
         given = {k: args[k] for k in ("text", "answers") if k in args}
         if any(not v.strip() or not any(_fold(v) == _fold(w) for w in words) for v in given.values()):
             return {"error": "Copy one complete original message. Do not include identifiers."}
+        if t.name == "tax_start" and "tax_profile" in session:
+            if args != session["tax_profile"]:
+                return {"error": "A different profile requires a new host session."}
+            return _ok(session, "profile already entered")
         updated = {k: copy.deepcopy(v) if k.startswith("tax_") else v for k, v in session.items()}
         if t.name not in ("tax_show_facts", "tax_explain"):
             updated.pop("tax_result", None)
         out = t.handler(args, updated)
         if "error" in out:
             return out
+        if t.name == "tax_start":
+            updated["tax_profile"] = dict(args)
         for k, v in given.items():
             entry = {"text": v, "amounts": k == "text" and t.name in AMOUNT_TOOLS,
                      "holes": [out["also_says"]] if k == "text" and out.get("also_says") else []}
