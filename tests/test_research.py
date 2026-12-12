@@ -41,7 +41,24 @@ class Resume(unittest.TestCase):
             self.assertEqual(result["cash_change"], dict(business="275.00", home="30.00", combined="305.00"))
             self.assertEqual(run(0), result)
             self.assertEqual(result["sources"]["home.csv"]["rows"]["draw_received"], [4, "Statement 3"])
-            home.write_text(HOME.replace("100,", "101,"))
-            self.assertIn("changed", run(1)["next"])
-            home.write_text(HOME)
-            self.assertEqual(run(0)["cash_change"], result["cash_change"])
+            business, state = job / "business.csv", job / "reconcile.json"
+            for source, original, revised in [(home, HOME, HOME.replace(",50,", ",51,")),
+                                               (business, BIZ, BIZ.replace("Ledger 3", "Ledger 4")),
+                                               (home, HOME, HOME.replace("100,", "101,"))]:
+                with self.subTest(revised=revised):
+                    source.write_text(revised)
+                    rejected = run(1)
+                    self.assertNotIn("cash_change", rejected)
+                    self.assertIn("start a new job", rejected["next"])
+                source.write_text(original)
+                self.assertEqual(run(0)["cash_change"], result["cash_change"])
+            baseline = state.read_bytes()
+            business.write_text(BIZ.replace("400,", "401,"))
+            for damaged in (None, {}, {"home.csv": result["sources"]["home.csv"]}):
+                with self.subTest(damaged=damaged):
+                    state.write_text(json.dumps(dict(json.loads(baseline), accepted=damaged)))
+                    self.assertNotIn("cash_change", run(1))
+            state.write_bytes(baseline)
+            (job / ".checking").mkdir()
+            self.assertIn("writer", run(1)["next"])
+            self.assertEqual(state.read_bytes(), baseline)
