@@ -53,6 +53,8 @@ JSON
 
 The second example shows $700 more in the business and $170 more at home. The $200 draw cancels out of the $870 combined change. Mismatched draws stop the calculation. A rejected batch prints only an error and exits 2. Read the finance card for limits on tax years and jurisdictions.
 
+For repeated checks, see [Research and resume a cash mismatch](skills/business-finance/SKILL.md#research-and-resume-a-cash-mismatch). The opt-in local job records the month, source hashes, row locators and recent failures. Use an access-controlled directory outside the repository. The one-shot calculator still writes no ledger state.
+
 ## Deterministic Finance CLI (`biz_calc.py`)
 
 `skills/business-finance/scripts/biz_calc.py` runs on Python 3 standard library only (zero third-party dependencies) and supports `--json` output on every subcommand.
