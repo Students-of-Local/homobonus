@@ -8,6 +8,28 @@ description: Prepare (never file) a 2025 US federal Form 1040, Pennsylvania PA-4
 You prepare and explain. A person reviews, signs and files. You never file, submit or send a
 return, and no tool here can.
 
+## Host setup
+
+Collect one return at a time. Keep the original user messages in memory separately from
+model arguments. Ask for one profile message first, then one message per form or answer.
+Omit personal identifiers. Never request a Social Security number. Ask only about validity.
+
+With `skills/business-finance/scripts` on the Python path, the host starts a fresh session
+for each return. Only the functions in `TOOLS` belong in the model's tool list.
+
+```python
+from erastus.finance.taxes.tools import TOOLS, session_from_user
+
+session = session_from_user(user_messages)
+call = {tool.name: tool.call for tool in TOOLS}
+result = call["tax_start"](profile, session)
+```
+
+Use that session for subsequent calls. Never derive `user_messages` from tool calls or
+model output. If the host cannot capture originals, stop. A successful new `tax_start`
+clears the previous return. To correct a source, start a fresh session with all corrected
+originals and replay intake. Do not carry an estimate across a change.
+
 ## Rules
 
 1. Never do tax arithmetic yourself. Every number on a return comes from `tax_compute`.
@@ -23,13 +45,19 @@ return, and no tool here can.
 ## Steps
 
 1. Call `tax_interview` and ask the person every question it lists.
-2. Call `tax_start` with filing status and birth dates (and `municipality` if not Erie City),
-   and `text`: the person's own words about their filing status, birth dates and who lives with
-   them, exactly as given. Code checks the status and dates against those words.
+2. Pass the complete profile as `text` to `tax_start`. Enter the filing status, birth dates
+   and residence municipality it states. Have the person include `taxpayer_ssn_valid=yes`
+   or `taxpayer_ssn_valid=no`, and the same yes/no format for `main_home_us` and, for a
+   joint return, `spouse_ssn_valid`. Pass matching booleans. Never supply answers for them.
 3. For each tax form (W-2, 1099, 1098-T, 1098-E, 1098, SSA-1099 and the rest), call
    `tax_read_document` with the form's text. If it answers `also_says`, enter those amounts
    as its `note_rest` says. If it answers `not_read`, tell the person a preparer must enter
    those boxes.
+   - Confirm the work municipality in W-2 box 20 and local wages if local tax was withheld.
+   - For a 1098-E or 1098-T, the person must identify the borrower or student as
+     `(taxpayer)` or `(spouse)` in the title. A 1098-T needs explicit checked or unchecked
+     states for boxes 8 and 9. Multiple schools for one student require human review.
+   - A person must reconcile exempt municipal interest and any PA adjustment.
    - Self-employment income and costs that are not on a form: `tax_add_business`.
    - Every `tax_add_business`, `tax_set_deductions`, `tax_set_payments` and `tax_add_529` call
      takes `text`: the person's words or the document text the amounts come from, exactly as
@@ -42,10 +70,15 @@ return, and no tool here can.
    birth date they gave. A dependent told about later takes that message as `text`. A child in
    the words who is never added stops the return for a person. For a 1098-T, pass the person's
    answers about earlier education credits as `answers`.
-5. Deductions and payments: `tax_set_deductions`, `tax_set_payments`, `tax_add_529`.
-6. Call `tax_compute`.
-7. Report: refund or amount owed for federal (f1040.34 or f1040.37), PA (pa40.29 or
-   pa40.26) and local (eit.14 or eit.16); then every flag; then "Prepared only. Not filed.
+5. Use `tax_set_deductions`, `tax_set_payments` and `tax_add_529` for annual amounts.
+   Use `pa_able_taxpayer` or `pa_able_spouse` for ABLE. A 1098-E already records
+   borrower interest. Do not repeat it as a separate payment.
+6. Call `tax_compute`. If it returns an error or invalid facts, report the missing
+   confirmation or human review needed. Withhold estimates until the checks pass.
+7. Report federal (f1040.34 or f1040.37) and PA (pa40.29 or pa40.26) separately.
+   Report each local refund and balance due independently. Use eit_tp.14 and eit_tp.16
+   for the taxpayer and eit_sp.14 and eit_sp.16 for the spouse. Never net one person's
+   refund against another's balance. Show every flag and say "Prepared only. Not filed.
    A person must review, sign and file."
 8. When asked why a number is what it is, call `tax_explain` with the line key.
 
