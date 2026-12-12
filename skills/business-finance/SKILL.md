@@ -23,6 +23,15 @@ Use Python 3.11 or newer. From the plugin root, run `python3 skills/business-fin
 - Both. Use `reconcile`. Copy one month of dollar amounts into plain JSON strings like "12.30" without currency symbols or commas for sales, business_costs, draw_paid, outside_income, home_costs, draw_received. Exclude the draw from income and expenses. Read the two draw entries separately. Ask for missing entries. Never assume a match or round away a difference. Report all three cash changes only on exit zero. This checks the supplied totals, not statement completeness.
 - For tax and benefit rules check the year, jurisdiction and primary source first. The personal return engine covers 2025 US federal, Pennsylvania and Erie local calculations. Stop outside documented coverage. Bring flags to a qualified preparer.
 
+## Research and resume a cash mismatch
+
+Use a private local job folder and two redacted exports. Start with `python3 skills/business-finance/scripts/research.py /absolute/job --month YYYY-MM`. Resume after each correction or compaction with the same absolute script and job paths, omitting `--month`. The first run asks for evidence.
+
+1. Put one CSV per ledger in the job. Both start with `month,field,amount,reference`. Use the requested month, one plain dollar amount per field and a short, nonidentifying locator such as a page and row. In `business.csv` include sales, business_costs and draw_paid. In `home.csv` include outside_income, home_costs and draw_received.
+2. Read the cited line for each total. Confirm the same period, currency, accounting basis and transfer on both sides. If a record disagrees, check the original entries for timing, missing lines or duplicates. Correct only from evidence. Never edit a value to force a match.
+3. Rerun until the goal matches or the next correction requires a missing record. At a block, name the record and stop. If an accepted source changes, review the revision and start a separate job. Keep the previous one.
+4. A match verifies arithmetic and source stability. Independently compare each total with its source before reporting. The checker cannot authenticate a record. For rates or filing rules, reopen primary sources for the correct year and jurisdiction and record the section and access date.
+
 ## 1. Price and quote
 
 - Gather scope, estimated hours or unit COGS, target hourly rate or target gross margin, client budget, and pricing model (hourly, fixed fee, value-based, retainer, SaaS tier, or physical product). Ask for the target rate or margin; never invent one.
