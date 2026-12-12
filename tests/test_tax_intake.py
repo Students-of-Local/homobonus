@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/business-finance/scripts"))
 from erastus.core.registry import all_tools
-from erastus.finance.taxes import engine, extract, tools
+from erastus.finance.taxes import engine, extract, tools, yeardata
 
 CALL = {t.name: t.call for t in all_tools(["taxes"])}
 ABOUT = "Single, born 1990-01-01. I live in ERIE CITY. taxpayer_ssn_valid=yes; main_home_us=yes"
@@ -193,3 +193,102 @@ class TaxIntake(unittest.TestCase):
         self.assertIn("ok", CALL["tax_start"](PROFILE, s))
         self.assertEqual(s, before)
         self.assertEqual(CALL["tax_compute"]({}, s)["key_lines"]["f1040.1z"], 50000)
+
+    def test_unparsed_amount_blocks_all_forms(self):
+        for doc in (W2, "1099-INT: Box 1 $420", "1098: Box 1 $400", "1098-E (taxpayer): Box 1 $400"):
+            self.assertFalse(extract.read_form(doc)["unread"])
+            text = doc + "; federal withholding $5,000"
+            s = self.intake(text)
+            self.assertTrue(CALL["tax_read_document"]({"text": text}, s).get("not_read"))
+            self.assertNotIn("key_lines", CALL["tax_compute"]({}, s))
+
+    def test_dependent_confirmation(self):
+        child = dict(name="ChildA", dob="2015-01-02")
+        for wording, valid in (("has an invalid SSN", False), ("has a valid SSN", True), ("", None)):
+            s = self.intake(text=ABOUT + ". My daughter ChildA born 2015-01-02 " + wording + " and lived with me 3 months.")
+            for args in (child, dict(child, has_ssn=bool(valid)), dict(child, has_ssn=bool(valid), months_lived_with_you=12),
+                         dict(child, has_ssn=not valid, months_lived_with_you=3)):
+                self.assertIn("error", CALL["tax_add_dependent"](args, s))
+            if valid is not None:
+                self.assertIn("ok", CALL["tax_add_dependent"](dict(child, has_ssn=valid, months_lived_with_you=3), s))
+                self.assertIs(s["tax_facts"]["dependents"][0]["ssn_valid"], valid)
+                self.assertNotIn("key_lines", CALL["tax_compute"]({}, s))
+
+    def test_credit_requires_source_answers(self):
+        doc = "1098-T (taxpayer): Box 1 $4,000; Box 8 checked; Box 9 unchecked"
+        s = self.intake(doc)
+        CALL["tax_read_document"]({"text": doc}, s)
+        self.assertNotIn("key_lines", CALL["tax_compute"]({}, s))
+        for years in (0, 3, 4):
+            answers = f"taxpayer: aotc_years_claimed={years}; completed_four_years=no; felony_drug=no"
+            s = self.intake(doc, answers)
+            args = dict(text=doc, answers=answers, aotc_years_claimed=years, completed_four_years=False, felony_drug=False)
+            for wrong in (dict(felony_drug=True), dict(completed_four_years=True), dict(aotc_years_claimed=years+1)):
+                self.assertIn("error", CALL["tax_read_document"](dict(args, **wrong), s))
+            self.assertIn("ok", CALL["tax_read_document"](args, s))
+            self.assertEqual(bool(CALL["tax_compute"]({}, s)["key_lines"].get("f1040.29")), years < 4)
+
+    def test_residence_must_be_confirmed(self):
+        for text in (ABOUT.replace("ERIE CITY", "MILLCREEK TWP") + ". I work in ERIE CITY.", ABOUT + ". I live in MILLCREEK TWP."):
+            for args in (PROFILE, {k: v for k, v in PROFILE.items() if k != "municipality"}):
+                self.assertIn("error", CALL["tax_start"](dict(args, text=text), tools.session_from_user([text])))
+
+    def test_medicare_wages_and_business_locations(self):
+        limit = yeardata.load(2025).federal["screens"]["addl_medicare"]["single"]
+        w = dict(box1=95000, box5=limit//2, box20="ERIE CITY")
+        self.assertIn("lines", engine.compute(dict(BASE, w2=[w, w])))
+        self.invalid(w2=[w, dict(w, box5=limit//2+1)])
+        self.invalid(w2=[dict(w, box5=105000, box6=1522.50)] * 2)
+        self.invalid(w2=[dict(box1=95000, box20="ERIE CITY")])
+        b = dict(gross_receipts=20000, work_municipality="CONCORD TWP")
+        self.assertEqual(engine.compute(dict(BASE, businesses=[b]))["lines"]["lst.owed"], 0)
+        text = "My business gross receipts $20,000. I work in CONCORD TWP."
+        s = self.intake(text)
+        self.assertIn("error", CALL["tax_add_business"](dict(b, text=text, work_municipality="ERIE CITY"), s))
+        self.assertIn("ok", CALL["tax_add_business"](dict(b, text=text), s))
+        self.assertEqual(CALL["tax_compute"]({}, s)["key_lines"]["lst.owed"], 0)
+        self.invalid(w2=[w, w], businesses=[dict(b, work_municipality="ERIE CITY")])
+        self.invalid(w2=[w], businesses=[b])
+        self.invalid(businesses=[dict(gross_receipts=20000)])
+
+    def test_business_sum_replay_and_statutory_employee(self):
+        text = "My business gross receipts $100 and gross receipts $200. I work in ERIE CITY."
+        s = self.intake(text)
+        business = dict(text=text, gross_receipts=300, work_municipality="ERIE CITY")
+        for _ in range(2):
+            self.assertIn("ok", CALL["tax_add_business"](business, s))
+        self.assertEqual(len(s["tax_facts"]["businesses"]), 1)
+        self.assertEqual(CALL["tax_compute"]({}, s)["key_lines"]["f1040.8"], 300)
+        self.assertIn("error", CALL["tax_add_business"](dict(business, gross_receipts=100), s))
+        doc = W2 + "; Box 13 statutory employee"
+        s = self.intake(doc)
+        self.assertIn("ok", CALL["tax_read_document"]({"text": doc}, s))
+        result = CALL["tax_compute"]({}, s)
+        self.assertNotIn("key_lines", result)
+        self.assertIn("statutory", str(result).lower())
+        self.assertNotIn("tax_result", s)
+
+    def test_explicit_document_year(self):
+        for year in (2024, 2025):
+            doc = W2.replace("Box 1 $50,000", f"Box 1 $50,000 for {year}")
+            s = self.intake(doc)
+            read = CALL["tax_read_document"]({"text": doc}, s)
+            self.assertEqual("ok" in read, year == 2025)
+            self.assertEqual("key_lines" in CALL["tax_compute"]({}, s), year == 2025)
+
+    def test_contribution_label_and_beneficiary(self):
+        valid = "I contributed $5,000 to ChildA's 529 plan."
+        for text in ("I paid $5,000 for ChildA's medical bills.", valid.replace("ChildA", "ChildB"),
+                     valid.replace("I contributed", "My spouse contributed"), valid):
+            s = self.intake(text)
+            args = dict(text=text, amount=5000, beneficiary="ChildA")
+            self.assertEqual("ok" in CALL["tax_add_529"](args, s), text == valid)
+            self.assertEqual("key_lines" in CALL["tax_compute"]({}, s), text == valid)
+
+    def test_equal_deductions_from_different_sources(self):
+        first, second = "I donated $500 to church.", "I donated $500 to charity."
+        s = self.intake(first, second)
+        for _ in range(2):
+            self.assertIn("ok", CALL["tax_set_deductions"](dict(text=first, charity_cash=500), s))
+        self.assertIn("error", CALL["tax_set_deductions"](dict(text=second, charity_cash=500), s))
+        self.assertNotIn("key_lines", CALL["tax_compute"]({}, s))
