@@ -44,7 +44,7 @@ tool here can.
    not).
 2. Ask whether they and their spouse will split gifts, and the total taxable gifts on any
    earlier Form 709.
-3. Call `gift_check` with the list. Confirm the annual 529 total per beneficiary and use one
+3. Confirm the gift year (2025 or 2026). Call `gift_check` with that year and the list. Confirm the annual 529 total per beneficiary and use one
    five-year election answer (`elect_5yr`) for all installments.
 4. Report `form_709_required` with each reason, then read the `say` line: tax is owed only
    after the lifetime amount is used up.

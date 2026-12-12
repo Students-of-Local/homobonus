@@ -297,6 +297,9 @@ def compute(case: dict) -> dict:
     married = case["married"]
     flags = []
     persons = case["persons"]
+    for role, person in persons.items():
+        if person["filed_taxes"] and (missing := {*MONEY_FIELDS, "eitc", "schedules_abdefh"} - person.keys()):
+            raise ValueError(f"Confirm {role} income fields, including zeros: {sorted(missing)}")
     if dependent:
         contributors = [persons[r] for r in ("parent", "parent_spouse") if r in persons]
         lead = persons.get("parent", {})
@@ -349,6 +352,10 @@ def compute(case: dict) -> dict:
         if yr != "2026-27" and why != "a family member got a means-tested federal benefit":
             flags.append({"level": "review", "message": "This asset exemption comes from the 2026-27 handbook; confirm it with the school for 2027-28.",
                           "cite": cite("avg2627", "ch. 3")})
+    if not exempt:
+        for group in (("parents", "student") if dependent else ("student",)):
+            if missing := set(ASSET_FIELDS) - case["assets"].get(group, {}).keys():
+                raise ValueError(f"Confirm {group} assets, including zeros: {sorted(missing)}")
     pa = {} if exempt else case.get("assets", {}).get("parents", {})
     sa = {} if exempt else case.get("assets", {}).get("student", {})
 

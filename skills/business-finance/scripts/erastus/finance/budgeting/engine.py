@@ -287,7 +287,12 @@ def cash_flow(budget: dict, start_balance, start: date, months: int = 12, buffer
             anchor = worst_anchor(kind, item["frequency"], start)
             assumed.append(item["name"])
         c = cents(item["amount"])
-        for d in event_dates(anchor, item["frequency"], start, end, item.get("semimonthly_days")):
+        if kind == "income" and not item.get("next_date") and item["frequency"] in STEP_MONTHS:
+            step = STEP_MONTHS[item["frequency"]]
+            dates = (add_months(start, k) - timedelta(days=1) for k in range(step, months + 1, step))
+        else:
+            dates = event_dates(anchor, item["frequency"], start, end, item.get("semimonthly_days"))
+        for d in dates:
             events += 1
             if kind == "income":
                 ins[d] = ins.get(d, 0) + _scaled(c, income_change_pct)

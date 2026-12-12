@@ -198,7 +198,7 @@ def loan_apr(args: dict, session: dict) -> dict:
     out["cite"] = cite("apr_tolerance")
     flags = []
     if args.get("disclosed_apr") is not None:
-        ok = J.tolerance_ok(args["disclosed_apr"], out["apr"], out["irregular"])
+        ok = J.tolerance_ok(args["disclosed_apr"], r["exact"], out["irregular"])
         out["disclosed_apr"] = args["disclosed_apr"]
         out["within_tolerance"] = ok
         out["tolerance_points"] = RULES["apr_tolerance"]["irregular" if out["irregular"] else "regular"]
@@ -271,6 +271,7 @@ _plan_params = {
     "start_month": text("first month YYYY-MM, for payoff dates"),
 }
 _bill = {"type": "object", "properties": {
+    "kind": _debt_params["kind"], "old_debt": _debt_params["old_debt"],
     "name": {"type": "string"},
     "category": {"type": "string", "enum": list(E.CATEGORIES)},
     "amount": {"type": "number"},

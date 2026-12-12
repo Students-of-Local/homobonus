@@ -141,7 +141,7 @@ def setaside(base: dict, extra, kind: str = "self_employment") -> dict:
              + ch["pa_tax"] + ch["local_eit"] + ch["local_services_tax"] + fica)
     ratio = Decimal(total) * 100 / Decimal(extra_d)
     pct = max(int(ratio.to_integral_value(rounding=ROUND_CEILING)), 0)
-    flags = _setaside_flags(r1, kind, extra_d, ch)
+    flags = _setaside_flags(r1, kind)
     return {
         "tax_year": TAX_YEAR, "kind": kind, "extra_income": extra_d,
         "change": {
@@ -158,17 +158,11 @@ def setaside(base: dict, extra, kind: str = "self_employment") -> dict:
     }
 
 
-def _setaside_flags(r1: dict, kind: str, extra: int, ch: dict) -> list[dict]:
-    est = data("sources")["estimates"]
+def _setaside_flags(r1: dict, kind: str) -> list[dict]:
     flags = [{"level": "info", "message": f"Uses {TAX_YEAR} federal, PA and local rules. Later years can differ.", "cite": _url("i1040gi")}]
-    owes = r1["lines"].get("f1040.37", 0)
     if kind == "self_employment":
-        level = "review" if owes >= est["federal_owe_threshold"] else "info"
-        flags.append({"level": level, "message": f"With this income the federal return shows {owes} dollars owed. Quarterly estimated payments (IRS Form 1040-ES) are generally required when you expect to owe {est['federal_owe_threshold']} dollars or more after withholding and credits.",
-                      "cite": f"{_url('irs_estimated')}; {_url('f1040es')}"})
-        level = "review" if extra > est["pa_income_threshold"] else "info"
-        flags.append({"level": level, "message": f"Pennsylvania requires estimated payments when income not subject to withholding is expected to exceed {est['pa_income_threshold']} dollars ({est['pa_tax_threshold']} dollars in tax).",
-                      "cite": _url("pa_estimated")})
+        flags.append({"level": "review", "message": "This marginal estimate cannot determine a balance due or estimated payments. Verify withholding and prior payments separately.",
+                      "cite": _url("f1040es")})
     else:
         flags.append({"level": "review", "message": "The 2025 deduction for qualified overtime pay (Schedule 1-A) is not modeled. If the extra pay is overtime, federal income tax on it can be lower than shown.",
                       "cite": f"{_url('i1040gi')} (Schedule 1-A, Part III No Tax on Overtime)"})
@@ -214,7 +208,7 @@ def checklist(topic: str) -> list[str]:
         "side_business": [
             "Estimate yearly profit: money in minus business costs. Keep receipts.",
             "Run income_side_setaside with kind self_employment and that profit.",
-            "Move the set_aside_percent of every payment into a separate savings account when it arrives.",
+            "Apply set_aside_percent to net profit after costs. Check the annual target against set_aside_dollars.",
             f"Check whether quarterly estimated payments are required (IRS Form 1040-ES): {est}.",
             "Pennsylvania and the local tax office may also expect estimated payments; see the set-aside flags.",
         ],

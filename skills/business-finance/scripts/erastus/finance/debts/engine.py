@@ -105,23 +105,31 @@ def plan(debts: list[dict], method: str, extra=0, order: list[str] | None = None
     interest = {n: 0 for n in bal}
     by = {d["name"]: d for d in debts}
     budget = None
+    shortfall = 0
+    flags = []
     total_paid = 0
     month = 0
     while any(b > 0 for b in bal.values()) and month < MAX_MONTHS:
         month += 1
         days = days_in(start, month) if interest_method == "daily" else None
-        mins = {}
+        mins, accrued = {}, {}
         for n, b in bal.items():
             if b <= 0:
                 continue
             i = monthly_interest(b, by[n]["apr"], interest_method, days)
             mins[n] = minimum_payment(b, i, by[n])
-            bal[n] = b + i
-            interest[n] += i
+            accrued[n] = i
         if budget is None:
             budget = sum(mins.values()) + cents(extra)
+        if sum(mins.values()) > budget:
+            shortfall = sum(mins.values()) - budget
+            flags.append({"level": "review", "message": f"Month {month} minimums exceed the budget by ${dollars(shortfall)}. Totals stop before that month.", "cite": "Monthly minimums minus budget"})
+            month -= 1
+            break
         spent = 0
         for n, m in mins.items():
+            bal[n] += accrued[n]
+            interest[n] += accrued[n]
             bal[n] -= m
             spent += m
         if method != "minimums":
@@ -139,11 +147,10 @@ def plan(debts: list[dict], method: str, extra=0, order: list[str] | None = None
             if bal[n] <= 0 and paid_month[n] is None:
                 paid_month[n] = month
     rows = []
-    flags = []
     for d in debts:
         n = d["name"]
         row = {"name": n, "payoff_month": paid_month[n], "interest": dollars(interest[n])}
-        if paid_month[n] is None:
+        if paid_month[n] is None and not shortfall:
             row["never_paid"] = True
             row["balance_after_600_months"] = dollars(bal[n])
             flags.append({"level": "review", "message": f"{n} still owes ${dollars(bal[n])} after {MAX_MONTHS} months. Totals cover only those months.", "cite": "SPEC-debts rule 7"})
@@ -151,6 +158,7 @@ def plan(debts: list[dict], method: str, extra=0, order: list[str] | None = None
             row["payoff_date"] = month_label(start, paid_month[n])
         rows.append(row)
     out = {
+        "shortfall": dollars(shortfall), "shortfall_month": month + 1 if shortfall else None,
         "method": method, "order": seq, "monthly_budget": dollars(budget or 0), "debts": rows,
         "months": month if not any(bal.values()) else None, "months_simulated": month,
         "paid_off": not any(bal.values()), "balance_remaining": dollars(sum(bal.values())),
@@ -166,7 +174,7 @@ def plan(debts: list[dict], method: str, extra=0, order: list[str] | None = None
 def compare(debts, extra=0, order=None, interest_method="monthly", start=None) -> dict:
     methods = ["avalanche", "snowball"] + (["custom"] if order else []) + ["minimums"]
     plans = {m: plan(debts, m, extra if m != "minimums" else 0, order, interest_method, start) for m in methods}
-    fields = ("months", "months_simulated", "paid_off", "balance_remaining", "total_interest", "total_paid", "flags")
+    fields = ("shortfall", "shortfall_month", "months", "months_simulated", "paid_off", "balance_remaining", "total_interest", "total_paid", "flags")
     summary = {m: {k: p[k] for k in fields} for m, p in plans.items()}
     finished = {m: p for m, p in plans.items() if p["months"] is not None}
     out = {"summary": summary, "plans": plans}
@@ -265,6 +273,10 @@ def repayment_disclosure(balances: list[tuple], dmin, pmin, promo_months: int = 
             total += pmt
             tbal = sum(cbal)
     m1 = RULES["m1"]
+    if tbal > 0 and month == MAX_MONTHS:
+        return {"never_pays_off": None, "months": None, "months_simulated": month,
+                "balance_remaining": str(_r2(tbal)), "warning": "Payoff unresolved at the simulation limit.",
+                "first_minimum": str(_r2(first_min)), "first_interest": str(_r2(first_fc))}
     if tbal > 0:  # negative or no amortization, 1026.7(b)(12)(ii)
         return {
             "never_pays_off": True, "first_minimum": str(_r2(first_min)), "first_interest": str(_r2(first_fc)),

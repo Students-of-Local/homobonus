@@ -30,7 +30,7 @@ def add(args: dict, session: dict) -> dict:
         return {"error": "; ".join(errors)}
     _state(session)["donations"].append(d)
     return {"ok": True, "saved": f"donation #{len(_state(session)['donations'])}", "deductible": E.deductible(d),
-            "next": "Add every other donation, then call give_check for the records each one needs."}
+            "next": "Use give_check with year=2025 for 2025 donations only."}
 
 
 def list_(args: dict, session: dict) -> dict:
@@ -91,7 +91,7 @@ def gift_check(args: dict, session: dict) -> dict:
         extra = set(g) - {"donee", "amount", "kind", "elect_5yr"}
         if extra:
             return {"error": f"gifts[{i}]: unknown key(s) {sorted(extra)}; allowed donee, amount, kind, elect_5yr"}
-    year = args.get("year") or 2025
+    year = args.get("year")
     try:
         E.gift_year(year)
     except ValueError as e:
@@ -121,7 +121,9 @@ TOOLS = [
         "appraisal": boolean(_rec), "form_1098c": boolean(_rec),
     }, add, "erastus-giving", ["date", "organization", "kind", "amount"]),
     Tool("give_list", "List logged donations and totals.", {"year": integer("tax year, e.g. 2025")}, list_, "erastus-giving"),
-    Tool("give_check", "Check records each donation needs (IRS Pub 526).", {"year": integer("tax year, e.g. 2025")}, check, "erastus-giving"),
+    Tool("give_check", "Check 2025 donation records (IRS Pub 526).", {
+        "year": {**integer("2025 only"), "enum": [2025]},
+    }, check, "erastus-giving", ["year"]),
     Tool("give_limits", "Check AGI limits on charitable deductions for 2025.", {
         "agi": num("adjusted gross income, Form 1040 line 11b"), "year": {**integer("2025 only"), "enum": [2025]},
         "carryover_from_prior": num("charity carryover from earlier years"),
@@ -133,9 +135,9 @@ TOOLS = [
     }, notes_2026, "erastus-giving"),
     Tool("give_find_charity", "Where to confirm a charity is qualified.", {"name": text("charity name")}, find_charity, "erastus-giving"),
     Tool("gift_check", "Check whether gifts to people need Form 709.", {
-        "gifts": array("gifts made this year", _gift), "year": integer("2025 or 2026"),
+        "gifts": array("gifts made this year", _gift), "year": {**integer("gift year"), "enum": [2025, 2026]},
         "split_with_spouse": boolean("spouses elect to split gifts"), "prior_taxable_gifts": num("taxable gifts reported in earlier years"),
-    }, gift_check, "erastus-giving", ["gifts"]),
+    }, gift_check, "erastus-giving", ["gifts", "year"]),
     Tool("gift_received", "Tax notes for someone who received a gift.", {}, gift_received, "erastus-giving"),
 ]
 SCHEMAS = [t.schema()["function"] for t in TOOLS]

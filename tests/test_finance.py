@@ -13,6 +13,11 @@ PAY = {"tool": "budget_add_income", "args": {"name": "Job", "amount": 900, "freq
 SUMMARY = {"tool": "budget_summary", "args": {}}
 
 
+FILER = dict(agi=0, income_earned_from_work=0, income_tax_paid=0, ira_deductions=0, tax_exempt_interest=0,
+             untaxed_ira=0, ira_rollover=0, untaxed_pension=0, pension_rollover=0, foreign_income_exclusion=0,
+             taxable_grants=0, education_credits=0, work_study=0, schedule_c_net=0, eitc=False, schedules_abdefh=False)
+
+
 def call(tool, **args):
     return dict(tool=tool, args=args)
 
@@ -38,6 +43,8 @@ class TestFinance(unittest.TestCase):
                          dict(business="699.96", home="170.02", combined="869.98"))
 
     def test_incomplete_and_invalid_ledgers(self):
+        for received in ("199.99", "200.01"):
+            self.assertIn("Draw mismatch", self.run_cli("reconcile", data=dict(MONTH, draw_received=received), rc=2)["error"])
         for data in [{k: v for k, v in MONTH.items() if k != "draw_received"},
                      dict(MONTH, draw_received="199.99"), dict(MONTH, surprise="0"),
                      dict(MONTH, draw_paid="1.001", draw_received="1.001"),
@@ -77,8 +84,8 @@ class TestFinance(unittest.TestCase):
             start = [call("aid_sai_start", dependent=dep, married=True, family_size=2 + dep, award_year="2027-28")]
             if dep:
                 start.append(call("aid_sai_add_person", role="student", filed_taxes=False))
-            separate = call("aid_sai_add_person", role=lead, filed_taxes=True, filing_status="mfs", agi=12000)
-            joint = call("aid_sai_add_person", role=lead, filed_taxes=True, filing_status="mfj", joint_return=True, agi=12000)
+            separate = call("aid_sai_add_person", role=lead, filed_taxes=True, filing_status="mfs", **dict(FILER, agi=12000))
+            joint = call("aid_sai_add_person", role=lead, filed_taxes=True, filing_status="mfj", joint_return=True, **dict(FILER, agi=12000))
             spouse = call("aid_sai_add_person", role=lead + "_spouse", filed_taxes=False)
             compute = call("aid_sai_compute")
             for bad in ([separate, compute], [joint, spouse], [spouse, joint]):
@@ -144,11 +151,11 @@ class TestFinance(unittest.TestCase):
 
     def test_nested_schema(self):
         gift = dict(donee="Child", amount=95000, kind="qtp_529", elect_5yr=False)
-        self.run_cli("batch", data=[call("gift_check", gifts=[gift])])
+        self.run_cli("batch", data=[call("gift_check", year=2025, gifts=[gift])])
         for malformed in (dict(gift, elect_5yr="false"), dict(gift, kind="other"), dict(gift, amount=True),
                           dict(gift, typo=True), {"amount": 10}, 10):
             with self.subTest(item=malformed):
-                error = self.run_cli("batch", data=[call("gift_check", gifts=[gift, malformed])], rc=2)
+                error = self.run_cli("batch", data=[call("gift_check", year=2025, gifts=[gift, malformed])], rc=2)
                 self.assertIn("gifts[1]", error["error"])
 
     def test_both_paths_must_have_prepared_returns(self):
@@ -158,6 +165,15 @@ class TestFinance(unittest.TestCase):
         from erastus.finance.giving import engine as giving
         from erastus.finance.income import engine as income
         good = dict(outcome="prepared", lines={"f1040.11b": 10000}, flags=[])
+        salary = {"w2": [{"box1": 80000, "box2": 10000}]}
+        with patch.object(income, "compute", side_effect=[good, dict(good, lines={"f1040.22": 50, "f1040.37": 0})]):
+            estimate = income.setaside(salary, 500, "self_employment")
+        self.assertEqual(estimate["marginal_total"], 50)
+        self.assertNotIn("dollars owed", str(estimate["flags"]))
+        with patch.object(income, "compute", side_effect=[good, dict(good, lines={"f1040.22": 5000})]):
+            business = income.setaside({}, 100000 - 80000, "self_employment")
+        self.assertEqual((business["set_aside_percent"], business["set_aside_dollars"]), (25, 5000))
+        self.assertIn("set_aside_percent to net profit", " ".join(income.checklist("side_business")))
         for outcome in ("refused", "needs_human", "invalid"):
             bad = (dict(outcome=outcome, errors=["Verify the input"]) if outcome == "invalid" else
                    dict(outcome=outcome, lines={}, flags=[dict(level="refuse", code="unknown", message="Verify the input", cite="")]))
@@ -172,6 +188,21 @@ class TestFinance(unittest.TestCase):
                         self.assertEqual(set(result), {"error"})
                         self.assertIn("Verify the input", result["error"])
 
+    def test_gift_year_and_coverdell_age(self):
+        gifts = [dict(donee="Spouse", amount=192000, kind="spouse_noncitizen")]
+        self.run_cli("batch", data=[call("gift_check", gifts=gifts)], rc=2)
+        results = self.run_cli("batch", data=[call("gift_check", year=y, gifts=gifts) for y in (2025, 2026)])
+        self.assertEqual([r["form_709_required"] for r in results], [True, False])
+        calls = [call("save_compare", child_birth_year=2008, setup_year=y) for y in (2025, 2026, 2027)]
+        self.assertEqual([next(a["fits"] for a in r["accounts"] if a["account"] == "Coverdell ESA")
+                          for r in self.run_cli("batch", data=calls + [call("save_compare")])], [True, "ask", False, "ask"])
+
+    def test_apr_tolerance_uses_full_precision(self):
+        loan = call("debt_loan_apr", amount_financed=100000, payment=110124, frequency="yearly", number_of_payments=1,
+                    loan_date="2025-01-01", first_payment_date="2026-01-01", disclosed_apr=9.998)
+        result = self.run_cli("batch", data=[loan])[0]
+        self.assertEqual((result["apr"], result["within_tolerance"]), ("10.12", False))
+
     def test_annual_529_election(self):
         def gift(amount, elected=True):
             return dict(donee="Child", amount=amount, kind="qtp_529", elect_5yr=elected)
@@ -179,7 +210,7 @@ class TestFinance(unittest.TestCase):
             single, split = self.run_cli("batch", data=[call("gift_check", year=2025, gifts=gifts)
                 for gifts in ([gift(total)], [gift(total // 2), gift(total // 2)])])
             self.assertEqual(single, split)
-        self.run_cli("batch", data=[call("gift_check", gifts=[gift(15000), gift(15000, False)])], rc=2)
+        self.run_cli("batch", data=[call("gift_check", year=2025, gifts=[gift(15000), gift(15000, False)])], rc=2)
 
     def test_giving_limits_only_for_supported_donations(self):
         for year in (2025, 2026):
@@ -224,3 +255,67 @@ class TestFinance(unittest.TestCase):
             income = call("budget_add_income", **pay, semimonthly_days=[day, 31])
             result = self.run_cli("batch", data=[income, flow])[1]
             self.assertEqual((result["works"], result["total_in"]), (works, "400.00"))
+
+    def test_sai_needs_confirmed_income_and_counted_assets(self):
+        start = call("aid_sai_start", dependent=False, married=False, family_size=1, award_year="2026-27")
+        filer = dict(role="student", filed_taxes=True, filing_status="single")
+        compute = call("aid_sai_compute")
+        self.run_cli("batch", data=[start, call("aid_sai_add_person", **filer), compute], rc=2)
+        assets = dict(group="student", cash=0, investments=0, business_farm=0, child_support_received=0)
+        complete = [start, call("aid_sai_add_person", **filer, **dict(FILER, agi=80000, income_earned_from_work=80000))]
+        for entries in ([], [call("aid_sai_add_assets", group="student", cash=0)]):
+            self.assertIn("assets", self.run_cli("batch", data=complete + entries + [compute], rc=2)["error"])
+        def estimate(cash):
+            return self.run_cli("batch", data=complete + [call("aid_sai_add_assets", **dict(assets, cash=cash)), compute])[-1]["sai"]
+        self.assertEqual(estimate(50000) - estimate(0), 10000)
+        parent = dict(filer, role="parent", **dict(FILER, agi=80000, income_earned_from_work=80000))
+        dependent = [call("aid_sai_start", dependent=True, married=False, family_size=2, award_year="2026-27"),
+                     call("aid_sai_add_person", **parent), call("aid_sai_add_person", role="student", filed_taxes=False),
+                     call("aid_sai_add_assets", **assets)]
+        self.assertIn("parents", self.run_cli("batch", data=dependent + [compute], rc=2)["error"])
+        self.assertIn("sai", self.run_cli("batch", data=[start, call("aid_sai_add_person", **filer, **FILER), compute])[-1])
+
+    def test_payment_budget_and_payoff_horizon(self):
+        debt = call("debt_add", kind="credit_card", name="Card", balance=1000, apr=24, min_percent=1)
+        result = self.run_cli("batch", data=[debt, call("debt_compare")])[1]
+        self.assertNotIn("fastest", result)
+        for row in result["summary"].values():
+            self.assertEqual((row["shortfall_month"], row["shortfall"], row["total_paid"]), (2, "0.10", "10.00"))
+        slow, long, growing = self.run_cli("batch", data=[call("card_disclosure", balance=10000, apr=23.99),
+            call("card_disclosure", balance=20000, apr=0, min_percent=0.1), call("card_disclosure", balance=1000, apr=36)])
+        for row in (slow, long):
+            self.assertIsNone(row["never_pays_off"])
+            self.assertEqual(row["months_simulated"], 600)
+        self.assertEqual(long["balance_remaining"], "8000.00")
+        self.assertTrue(growing["never_pays_off"])
+
+    def test_month_end_cash_flow(self):
+        pay = call("budget_add_income", name="Job", amount=100, frequency="monthly")
+        flow = call("budget_cash_flow", start="2027-01-31", start_balance=0, months=2,
+                    one_time=[dict(name="Bill", amount=150, date="2027-03-29", kind="expense")])
+        result = self.run_cli("batch", data=[pay, flow])[1]
+        self.assertEqual((result["first_short"], result["cushion_needed"]), ("2027-03-29", "50.00"))
+        for date in ("0001-01-01", "9999-12-31"):
+            error = self.run_cli("batch", data=[pay, call("budget_cash_flow", start=date, start_balance=0, months=1)], rc=2)
+            self.assertIn("Call 2", error["error"])
+
+    def test_contribution_income_by_owner(self):
+        items = [dict(owner=o, amount=19000, beneficiary="Child") for o in ("taxpayer", "spouse")]
+        args = dict(contributions=items, pa_income_taxpayer=5000)
+        tool = "save_pa_529_deduction"
+        self.assertIn("spouse", self.run_cli("batch", data=[call(tool, **args)], rc=2)["error"])
+        result = self.run_cli("batch", data=[call(tool, **args, pa_income_spouse=0)])[0]
+        self.assertEqual((result["deduction_total"], result["per_owner"]["spouse"]["total"]), (5000, 0))
+
+    def test_donation_records_by_year(self):
+        log = [call("give_add", date=f"{y}-01-01", organization="Charity", kind="noncash",
+                    item_group="clothing", amount=300) for y in (2025, 2026)]
+        for args in ({}, {"year": 2026}):
+            self.run_cli("batch", data=log + [call("give_check", **args)], rc=2)
+        check = self.run_cli("batch", data=log + [call("give_check", year=2025)])[-1]
+        self.assertEqual((check["noncash_total"], check["year_findings"]), (300, []))
+
+    def test_standalone_collections_warning(self):
+        bill = dict(name="Bill", amount=100, category="unsecured_debt", kind="collections")
+        result = self.run_cli("batch", data=[call("debt_hardship", bills=[bill], money_available=0)])[0]
+        self.assertIn("old debt", str(result["warnings"]))

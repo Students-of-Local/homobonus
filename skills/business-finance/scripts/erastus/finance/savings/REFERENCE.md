@@ -32,5 +32,6 @@ whole profile, which only a licensed adviser can judge).
    Social Security number, whether the child has job income, and whether they live in
    Pennsylvania. Call `save_compare` and walk through each account's facts and `fits`.
 5. For 529 money put in during 2025 by a Pennsylvania family, call `save_pa_529_deduction`
-   with each contribution. Give the totals to the preparer for review. Batches cannot update a return.
+   with each contribution and each contributing owner's PA taxable income, including confirmed zeros.
+   Give the totals to the preparer for review. Batches cannot update a return.
 6. Close with the `no_advice` line.

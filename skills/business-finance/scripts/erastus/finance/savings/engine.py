@@ -16,7 +16,6 @@ from erastus.core.money import D, whole
 CENT = Decimal("0.01")
 LABEL = "assumption, not a prediction"
 OWNERS = ("taxpayer", "spouse")
-FACT_YEAR = 2025  # the tax year the account facts describe
 NO_ADVICE = ("These are account types and math, not a pick. For advice on what to buy, see a fee-only "
              "fiduciary adviser.")
 
@@ -138,7 +137,9 @@ def compare(child_birth_year=None, child_earned_income=None, us_citizen=None, ha
     accounts.append({"account": "529 plan", "fits": True, "why": "Anyone can open one for a child.", "facts": facts_529,
                      "numbers": {"pa_deduction_2025": a["pa_deduction"]["amount"], "roth_rollover_lifetime": a["roth_lifetime"]}})
 
-    accounts.append({"account": "Coverdell ESA", "fits": child_birth_year is None or FACT_YEAR - child_birth_year < cov["under_age"],
+    age = None if child_birth_year is None or setup_year is None else setup_year - child_birth_year
+    coverdell = "ask" if age is None or age == cov["under_age"] else 0 <= age < cov["under_age"]
+    accounts.append({"account": "Coverdell ESA", "fits": coverdell,
                      "why": f"Contributions only before the child turns {cov['under_age']} (unless special needs).",
                      "facts": [{"fact": (f"At most ${cov['annual']:,} a year in total for one child, in cash. Full contribution only if the giver's MAGI is under "
                                          f"${cov['magi']:,} (${cov['magi_joint']:,} joint). Contributions are not deductible; growth is tax free until withdrawn."),
@@ -203,7 +204,9 @@ def pa_529(contributions: list[dict], income: dict | None = None) -> dict:
         row["total"] += allowed
     for owner, row in per_owner.items():
         inc = income.get(owner)
-        if inc is not None and row["total"] > whole(inc):
+        if inc is None or inc < 0:
+            return {"error": f"Confirm pa_income_{owner}, including zero, before estimating a deduction."}
+        if row["total"] > whole(inc):
             flags.append({"level": "info", "message": f"The {owner}'s deduction is limited to that person's own PA taxable income (${whole(inc):,}).", "cite": cite(a["pa_income_cap"])})
             row["total"] = max(whole(inc), 0)
     total = sum(r["total"] for r in per_owner.values())

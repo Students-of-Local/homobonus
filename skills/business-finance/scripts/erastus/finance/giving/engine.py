@@ -160,6 +160,8 @@ def in_year(donations: list[dict], year: int | None) -> list[dict]:
 
 def check(donations: list[dict], year: int | None = None) -> dict:
     """SPEC rules 7 to 15 over the log."""
+    if year != 2025:
+        return {"error": "give_check requires year=2025, the supported publication year."}
     rows = in_year(donations, year)
     per = []
     for i, d in enumerate(rows, 1):
