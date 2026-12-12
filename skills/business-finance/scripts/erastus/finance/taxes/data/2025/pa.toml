@@ -1,0 +1,95 @@
+# Pennsylvania personal income tax figures for tax year 2025 (PA-40).
+
+[meta]
+year = 2025
+read_on = "2026-11-27"
+
+[sources.pa40]
+title = "2025 PA-40, Pennsylvania Income Tax Return"
+url = "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40.pdf"
+[sources.pa40in]
+title = "2025 Pennsylvania Personal Income Tax Return Instructions (PA-40 IN)"
+url = "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf"
+[sources.pasp]
+title = "2025 PA-40 Schedule SP, Special Tax Forgiveness, and its instructions"
+url = "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40sp.pdf"
+[sources.paue]
+title = "2025 PA-40 Schedule UE, Allowable Employee Business Expenses"
+url = "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40ue.pdf"
+[sources.paa]
+title = "2025 PA-40 Schedule A, Interest Income"
+url = "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40a.pdf"
+[sources.pab]
+title = "2025 PA-40 Schedule B, Dividend and Capital Gains Distributions Income"
+url = "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40b.pdf"
+[sources.pao]
+title = "2025 PA-40 Schedule O, Other Deductions"
+url = "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40o.pdf"
+
+[sources.wptc]
+title = "PA Department of Revenue, Working Pennsylvanians Tax Credit"
+url = "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax/working-pennsylvanians-tax-credit"
+
+[wptc]
+rate = "0.10"
+max = 805
+src = "wptc"
+at = "'The state credit equals 10 percent of your federal credit.' 'The maximum state credit is $805.' Refundable; 'beginning with the 2026 tax season'; the department calculates it (read 2026-11-27). $805 is 10 percent of the 2025 federal maximum EIC of $8,046, which ties it to 2025 returns."
+
+[rate]
+value = "0.0307"
+src = "pa40"
+at = "Line 12: Multiply Line 11 by 3.07 percent (0.0307)"
+
+[classes]
+rule = "Line 9 adds only the positive amounts on Lines 1c, 2, 3, 4, 5, 6, 7 and 8; losses on Lines 4, 5 or 6 are not added and do not offset another class."
+src = "pa40"
+at = "Line 9, Total PA Taxable Income"
+
+[schedules]
+interest_threshold = 2500
+dividend_threshold = 2500
+src = "pa40in"
+at = "Line 2 and Line 3: complete PA Schedule A / PA Schedule B if the total is more than $2,500"
+
+[compensation]
+rule = "Gross compensation is PA-taxable compensation. Employee elective deferrals to 401(k), 403(b) and 457 plans are PA-taxable, so W-2 box 16 is used when the employer reports it; otherwise box 1 plus box 12 codes D, E, F, G, S."
+src = "pa40in"
+at = "Line 1a, Gross Compensation; Line 1a worksheet for W-2 box 16 differences"
+
+[forgiveness]
+# Base eligibility income for 100% forgiveness, plus this much per dependent child.
+base = { unmarried = 6500, married = 13000 }
+per_dependent = 9500
+step = 250
+steps = 10
+src = "pa40in"
+at = "Eligibility Income Table 1 (Unmarried, Separated and Deceased Claimants) and Table 2 (Married Claimants), page 39; PA-40 Schedule SP Section IV lines 12-16"
+
+# The printed tables, row = number of dependent children (0-9), column = 100%, 90% ... 10%.
+[forgiveness.table1]
+rows = [
+  [6500, 6750, 7000, 7250, 7500, 7750, 8000, 8250, 8500, 8750],
+  [16000, 16250, 16500, 16750, 17000, 17250, 17500, 17750, 18000, 18250],
+  [25500, 25750, 26000, 26250, 26500, 26750, 27000, 27250, 27500, 27750],
+  [35000, 35250, 35500, 35750, 36000, 36250, 36500, 36750, 37000, 37250],
+  [44500, 44750, 45000, 45250, 45500, 45750, 46000, 46250, 46500, 46750],
+  [54000, 54250, 54500, 54750, 55000, 55250, 55500, 55750, 56000, 56250],
+  [63500, 63750, 64000, 64250, 64500, 64750, 65000, 65250, 65500, 65750],
+  [73000, 73250, 73500, 73750, 74000, 74250, 74500, 74750, 75000, 75250],
+  [82500, 82750, 83000, 83250, 83500, 83750, 84000, 84250, 84500, 84750],
+  [92000, 92250, 92500, 92750, 93000, 93250, 93500, 93750, 94000, 94250],
+]
+[forgiveness.table2]
+rows = [
+  [13000, 13250, 13500, 13750, 14000, 14250, 14500, 14750, 15000, 15250],
+  [22500, 22750, 23000, 23250, 23500, 23750, 24000, 24250, 24500, 24750],
+  [32000, 32250, 32500, 32750, 33000, 33250, 33500, 33750, 34000, 34250],
+  [41500, 41750, 42000, 42250, 42500, 42750, 43000, 43250, 43500, 43750],
+  [51000, 51250, 51500, 51750, 52000, 52250, 52500, 52750, 53000, 53250],
+  [60500, 60750, 61000, 61250, 61500, 61750, 62000, 62250, 62500, 62750],
+  [70000, 70250, 70500, 70750, 71000, 71250, 71500, 71750, 72000, 72250],
+  [79500, 79750, 80000, 80250, 80500, 80750, 81000, 81250, 81500, 81750],
+  [89000, 89250, 89500, 89750, 90000, 90250, 90500, 90750, 91000, 91250],
+  [98500, 98750, 99000, 99250, 99500, 99750, 100000, 100250, 100500, 100750],
+]

@@ -1,0 +1,60 @@
+# Pennsylvania local Earned Income Tax (EIT) and Local Services Tax (LST) for tax year 2025.
+# Rates come from the DCED EIT/PIT/LST register (real-time), Erie County export saved as
+# dced_erie_county_register.csv (reporting year 2026, Erie City row last updated 2/5/2026).
+# Every Erie City rate below has an effective date before January 1, 2025, so it applied for
+# all of 2025. The loader reads the CSV for other Erie County municipalities (work locations).
+
+[meta]
+year = 2025
+read_on = "2026-11-27"
+
+[sources.dced_register]
+title = "PA DCED Municipal Statistics, EIT / PIT / LST Tax Registers (Real-Time), Erie County, reporting year 2026"
+url = "https://apps.dced.pa.gov/munstats-public/ReportInformation2.aspx?report=EitWithCollector_Dyn_Excel&type=R"
+[sources.clgs321]
+title = "DCED Form CLGS-32-1 (04/2024), Taxpayer Annual Local Earned Income Tax Return, and instructions"
+url = "https://dced.pa.gov/download/gclgs-32-1-2016f-pdf/"
+[sources.dced_lst]
+title = "DCED Local Services Tax guidance"
+url = "https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/"
+[sources.dced_faq]
+title = "DCED Act 32 local income tax FAQ (net losses may not offset earned income)"
+url = "https://dced.pa.gov/?p=1637"
+[sources.ltea]
+title = "Local Tax Enabling Act, Act 511 of 1965 as amended by Act 32 of 2008, section 501 definitions"
+url = "https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1965/0/0511..HTM"
+
+[municipality."ERIE CITY"]
+school_district = "ERIE CITY S D"
+psd_code = "250201"
+tcd = "ERIE TAX COLLECTION DISTRICT"
+resident_rate_total = "0.0165"
+municipal_resident_rate = "0.0115"
+school_district_rate = "0.005"
+nonresident_rate = "0.0165"
+rate_effective = "2020-01-01"
+lst_municipal = 47
+lst_school = 5
+lst_total = 52
+lst_municipal_low_income_exemption = 12000
+lst_school_low_income_exemption = 0
+lst_effective = "2008-01-01"
+collector = "Berkheimer Tax Administrator"
+collector_local_office = "Berkheimer-Erie, 3608 W 26th St, Erie, PA 16506, (814) 833-4870"
+collector_web = "http://www.hab-inc.com"
+src = "dced_register"
+at = "Erie County export, row ERIE CITY / ERIE CITY S D: Municipal Nonresident EIT 1.65 (01/01/2020), Municipal Resident EIT 1.15 (01/01/2020), School District EIT 0.5, Total Resident 1.65, Municipal LST 47 (01/01/2008), School District LST 5, Total LST 52, Municipal LST LIE 12000, School District LST LIE 0, EIT collector Berkheimer Tax Administrator, PSD 250201"
+
+[return]
+form = "CLGS-32-1 Taxpayer Annual Local Earned Income Tax Return"
+due = "2026-04-15"
+refund_minimum = 1
+losses_offset_wages = false
+src = "clgs321"
+at = "General instructions 1 (due April 15), 7 (round to whole dollars); Lines 1-16; Lines 5 & 6 rule: a business loss may not offset wages; Line 14 refund if more than $1.00"
+
+[lst]
+annual_cap = 52
+rule = "LST is levied by the municipality where the person works, not where they live. Total LST is limited to $52 a year. A municipality levying more than $10 must exempt people whose total earned income and net profits from all sources within it are under $12,000; the school district sets its own exemption."
+src = "dced_lst"
+at = "Local Services Tax: $52 limit, low-income exemption, withholding by the employer"
