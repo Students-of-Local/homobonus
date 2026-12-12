@@ -171,3 +171,56 @@ class TestFinance(unittest.TestCase):
                             result = run()
                         self.assertEqual(set(result), {"error"})
                         self.assertIn("Verify the input", result["error"])
+
+    def test_annual_529_election(self):
+        def gift(amount, elected=True):
+            return dict(donee="Child", amount=amount, kind="qtp_529", elect_5yr=elected)
+        for total in (30000, 120000):
+            single, split = self.run_cli("batch", data=[call("gift_check", year=2025, gifts=gifts)
+                for gifts in ([gift(total)], [gift(total // 2), gift(total // 2)])])
+            self.assertEqual(single, split)
+        self.run_cli("batch", data=[call("gift_check", gifts=[gift(15000), gift(15000, False)])], rc=2)
+
+    def test_giving_limits_only_for_supported_donations(self):
+        for year in (2025, 2026):
+            donation = call("give_add", date=f"{year}-01-05", amount=1000, kind="cash", organization="Charity")
+            limits = call("give_limits", agi=100000, year=year)
+            if year == 2025:
+                result = self.run_cli("batch", data=[donation, limits])[1]
+                self.assertEqual((result["year"], result["allowed_total"]), (2025, 1000))
+            else:
+                for request in (limits, call("give_limits", agi=100000)):
+                    self.run_cli("batch", data=[donation, request], rc=2)
+
+    def test_dependency_requires_answers(self):
+        def assess(**answers):
+            return call("aid_dependency_check", award_year="2027-28", **answers)
+        partial, adult, veteran = self.run_cli("batch", data=[assess(), assess(birth_date="1990-01-01"), assess(veteran=True)])
+        self.assertEqual([r["status"] for r in (partial, adult, veteran)], ["incomplete", "independent", "independent"])
+        answers = dict.fromkeys(partial["missing"], False)
+        answers["birth_date"] = "2010-01-01"
+        self.assertEqual(self.run_cli("batch", data=[assess(**answers)])[0]["status"], "dependent")
+        del answers["married"]
+        self.assertEqual(self.run_cli("batch", data=[assess(**answers)])[0]["missing"], ["married"])
+
+    def test_unpaid_comparison_has_balance_and_horizon(self):
+        debt = call("debt_add", kind="credit_card", name="Card", balance=1000, apr=24, min_payment=10)
+        result = self.run_cli("batch", data=[debt, call("debt_compare")])[1]
+        self.assertNotIn("fastest", result)
+        for row in result["summary"].values():
+            self.assertFalse(row["paid_off"])
+            self.assertEqual(row["months_simulated"], 600)
+            self.assertGreater(float(row["balance_remaining"]), 0)
+            self.assertEqual(row["flags"][0]["level"], "review")
+
+    def test_semimonthly_schedule_crosses_february(self):
+        pay = dict(name="Pay", amount=100, frequency="semimonthly", next_date="2027-01-31")
+        flow = call("budget_cash_flow", start="2027-01-31", start_balance=0, months=2,
+                    one_time=[dict(name="Bill", amount=150, date="2027-02-16", kind="expense")])
+        for days in (None, [15], [1, 15], [15, 32]):
+            args = pay if days is None else dict(pay, semimonthly_days=days)
+            self.run_cli("batch", data=[call("budget_add_income", **args), flow], rc=2)
+        for day, works in [(15, True), (16, False)]:
+            income = call("budget_add_income", **pay, semimonthly_days=[day, 31])
+            result = self.run_cli("batch", data=[income, flow])[1]
+            self.assertEqual((result["works"], result["total_in"]), (works, "400.00"))

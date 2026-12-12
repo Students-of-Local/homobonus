@@ -214,7 +214,7 @@ def _iso(v) -> date:
     return v if isinstance(v, date) else date.fromisoformat(v)
 
 
-def event_dates(anchor: date, frequency: str, start: date, end: date) -> list[date]:
+def event_dates(anchor: date, frequency: str, start: date, end: date, days=None) -> list[date]:
     """Every date from anchor on that falls in [start, end) (rule 18)."""
     out = []
     if frequency in ("weekly", "biweekly"):
@@ -231,10 +231,14 @@ def event_dates(anchor: date, frequency: str, start: date, end: date) -> list[da
                 out.append(d)
             k += 1
     elif frequency == "semimonthly":
-        lo = anchor.day if anchor.day <= 15 else anchor.day - 15
+        if (not isinstance(days, list) or len(days) != 2 or any(type(d) is not int for d in days)
+                or not 1 <= days[0] < days[1] <= 31 or anchor not in [add_months(anchor, 0, d) for d in days]):
+            raise ValueError("Supply semimonthly_days matching next_date, e.g. [15, 31] for the 15th and last day.")
         month = anchor.replace(day=1)
         while month < end:
-            for day in (lo, lo + 15):
+            if add_months(month, 0, days[0]) == add_months(month, 0, days[1]):
+                raise ValueError("Two semimonthly days coincide in a short month. Supply exact one-time events.")
+            for day in days:
                 d = add_months(month, 0, day)
                 if anchor <= d < end and d >= start:
                     out.append(d)
@@ -272,6 +276,8 @@ def cash_flow(budget: dict, start_balance, start: date, months: int = 12, buffer
     assumed, events = [], 0
     items = [("income", i) for i in budget.get("income", [])] + [("expense", e) for e in budget.get("expenses", [])]
     for kind, item in items:
+        if item["frequency"] == "semimonthly" and not item.get("next_date"):
+            return {"error": f"Supply next_date and semimonthly_days for {item['name']}."}
         if item.get("next_date"):
             anchor = _iso(item["next_date"])
             if not earliest <= anchor < end:
@@ -281,7 +287,7 @@ def cash_flow(budget: dict, start_balance, start: date, months: int = 12, buffer
             anchor = worst_anchor(kind, item["frequency"], start)
             assumed.append(item["name"])
         c = cents(item["amount"])
-        for d in event_dates(anchor, item["frequency"], start, end):
+        for d in event_dates(anchor, item["frequency"], start, end, item.get("semimonthly_days")):
             events += 1
             if kind == "income":
                 ins[d] = ins.get(d, 0) + _scaled(c, income_change_pct)

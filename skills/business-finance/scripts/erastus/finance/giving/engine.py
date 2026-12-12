@@ -366,7 +366,20 @@ def gift_check(gifts: list[dict], year: int = 2025, split_with_spouse: bool = Fa
     if split_with_spouse:
         reasons.append({"reason": "You chose to split gifts with your spouse. Splitting requires Form 709 whatever the amount; your spouse may need to file too.", "cite": rc("splitting")})
     noncitizen_spouse_total = 0
+    # Every call covers one year. Apply an election once to the beneficiary's annual total.
+    annual, entries = {}, []
     for g in gifts:
+        if g.get("kind") != "qtp_529":
+            entries.append(g)
+            continue
+        if g["donee"] not in annual:
+            annual[g["donee"]] = dict(g, amount=Decimal(0))
+            entries.append(annual[g["donee"]])
+        total = annual[g["donee"]]
+        if total.get("elect_5yr") != g.get("elect_5yr"):
+            raise ValueError("Confirm one elect_5yr answer per beneficiary and year.")
+        total["amount"] += D(g["amount"])
+    for g in entries:
         kind = g.get("kind", "present")
         donee = g["donee"]
         amt = D(g["amount"])
@@ -383,6 +396,8 @@ def gift_check(gifts: list[dict], year: int = 2025, split_with_spouse: bool = Fa
             row["notes"].append("Gift of your entire interest to a charity: no Form 709 needed if these are your only gifts.")
         elif kind == "future_interest":
             row["future"] += amt * share
+        elif kind == "qtp_529" and amt > excl and "elect_5yr" not in g:
+            raise ValueError("Confirm elect_5yr for the beneficiary's annual 529 total.")
         elif kind == "qtp_529" and g.get("elect_5yr") and amt > excl:
             cap = excl * rules["qtp_years"]
             elected = min(amt, D(cap))

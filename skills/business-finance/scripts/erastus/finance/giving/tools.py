@@ -50,8 +50,10 @@ def limits(args: dict, session: dict) -> dict:
     agi = args["agi"]
     if isinstance(agi, bool) or not isinstance(agi, (int, float)) or agi < 0:
         return {"error": "agi: a number, 0 or more (Form 1040 line 11b)"}
-    amounts = E.buckets(_state(session)["donations"], _year(args) or 2025)
-    return E.agi_limits(agi, amounts, args.get("carryover_from_prior") or 0)
+    donations = _state(session)["donations"]
+    if _year(args) not in (None, 2025) or len(E.in_year(donations, 2025)) != len(donations):
+        return {"error": "give_limits supports only 2025. Supply only donations from that year."}
+    return {"year": 2025, **E.agi_limits(agi, E.buckets(donations), args.get("carryover_from_prior") or 0)}
 
 
 def compare(args: dict, session: dict) -> dict:
@@ -121,7 +123,7 @@ TOOLS = [
     Tool("give_list", "List logged donations and totals.", {"year": integer("tax year, e.g. 2025")}, list_, "erastus-giving"),
     Tool("give_check", "Check records each donation needs (IRS Pub 526).", {"year": integer("tax year, e.g. 2025")}, check, "erastus-giving"),
     Tool("give_limits", "Check AGI limits on charitable deductions for 2025.", {
-        "agi": num("adjusted gross income, Form 1040 line 11b"), "year": integer("tax year, e.g. 2025"),
+        "agi": num("adjusted gross income, Form 1040 line 11b"), "year": {**integer("2025 only"), "enum": [2025]},
         "carryover_from_prior": num("charity carryover from earlier years"),
     }, limits, "erastus-giving", ["agi"]),
     Tool("give_compare", "Compare 2025 tax: itemize with donations versus standard deduction.", {}, compare, "erastus-giving"),

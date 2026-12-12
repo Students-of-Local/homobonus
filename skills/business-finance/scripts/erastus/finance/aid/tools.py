@@ -67,7 +67,7 @@ def dependency_check(args: dict, session: dict) -> dict:
     born = args.get("birth_date")
     if born is not None:
         try:
-            date.fromisoformat(born)
+            args = dict(args, birth_date=date.fromisoformat(born).isoformat())
         except (TypeError, ValueError):
             errors.append("birth_date must be YYYY-MM-DD")
     if errors:

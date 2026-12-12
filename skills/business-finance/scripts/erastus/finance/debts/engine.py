@@ -101,7 +101,7 @@ def plan(debts: list[dict], method: str, extra=0, order: list[str] | None = None
         raise ValueError("extra must be 0 or more")
     seq = [] if method == "minimums" else plan_order(debts, method, order)
     bal = {d["name"]: cents(d["balance"]) for d in debts}
-    paid_month = {n: None for n in bal}
+    paid_month = {n: None if b else 0 for n, b in bal.items()}
     interest = {n: 0 for n in bal}
     by = {d["name"]: d for d in debts}
     budget = None
@@ -146,14 +146,14 @@ def plan(debts: list[dict], method: str, extra=0, order: list[str] | None = None
         if paid_month[n] is None:
             row["never_paid"] = True
             row["balance_after_600_months"] = dollars(bal[n])
-            flags.append({"level": "review", "message": f"{n} is not paid off in {MAX_MONTHS} months: its payment does not cover its interest.", "cite": "SPEC-debts rule 7"})
-        elif start:
+            flags.append({"level": "review", "message": f"{n} still owes ${dollars(bal[n])} after {MAX_MONTHS} months. Totals cover only those months.", "cite": "SPEC-debts rule 7"})
+        elif start and paid_month[n]:
             row["payoff_date"] = month_label(start, paid_month[n])
         rows.append(row)
-    done = [r["payoff_month"] for r in rows if r["payoff_month"]]
     out = {
         "method": method, "order": seq, "monthly_budget": dollars(budget or 0), "debts": rows,
-        "months": max(done) if len(done) == len(rows) else None,
+        "months": month if not any(bal.values()) else None, "months_simulated": month,
+        "paid_off": not any(bal.values()), "balance_remaining": dollars(sum(bal.values())),
         "total_interest": dollars(sum(interest.values())), "total_paid": dollars(total_paid),
         "interest_method": interest_method, "estimate": RULES["interest"][interest_method]["label"],
         "flags": flags,
@@ -166,7 +166,8 @@ def plan(debts: list[dict], method: str, extra=0, order: list[str] | None = None
 def compare(debts, extra=0, order=None, interest_method="monthly", start=None) -> dict:
     methods = ["avalanche", "snowball"] + (["custom"] if order else []) + ["minimums"]
     plans = {m: plan(debts, m, extra if m != "minimums" else 0, order, interest_method, start) for m in methods}
-    summary = {m: {"months": p["months"], "total_interest": p["total_interest"], "total_paid": p["total_paid"]} for m, p in plans.items()}
+    fields = ("months", "months_simulated", "paid_off", "balance_remaining", "total_interest", "total_paid", "flags")
+    summary = {m: {k: p[k] for k in fields} for m, p in plans.items()}
     finished = {m: p for m, p in plans.items() if p["months"] is not None}
     out = {"summary": summary, "plans": plans}
     if finished:

@@ -445,6 +445,10 @@ def dependency(award_year: str, answers: dict) -> dict:
         return {"status": "provisionally_independent", "reasons": [],
                 "message": "Unusual circumstances can make a student provisionally independent. Only the school's financial aid office can approve it.",
                 "cite": c}
+    missing = [k for k in ("birth_date", *labels, "unusual_circumstances") if answers.get(k) is None]
+    if missing:
+        return {"status": "incomplete", "missing": missing, "reasons": [],
+                "message": "Ask for the missing answers before deciding dependency.", "cite": c}
     return {"status": "dependent", "reasons": [], "message": "The student must report parent information.", "cite": c}
 
 

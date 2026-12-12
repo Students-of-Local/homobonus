@@ -122,7 +122,7 @@ def do_compare(args: dict, session: dict) -> dict:
     out = E.compare(debts, args.get("extra") or 0, args.get("order"), args.get("interest_method") or "monthly", _month(args.get("start_month")))
     out.pop("plans")
     out["note"] = RULES["methods"]["snowball"]["label"]
-    out["say"] = "Show the summary table. The person chooses the method; do not choose for them."
+    out["say"] = "Show every flag, remaining balance and simulation horizon. Only paid_off plans have final totals. The person chooses."
     return out
 
 
