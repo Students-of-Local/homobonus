@@ -19,15 +19,22 @@ def compute(facts: dict) -> dict:
         yd = yeardata.load(f["year"])
     except ValueError as e:
         return {"outcome": "invalid", "errors": [str(e)], "status": "Nothing was computed."}
-    for w in f["w2"]:
+    if f["local"].get("municipality", "").upper() not in yd.register or any("box5" not in w for w in f["w2"]):
+        return {"outcome": "invalid", "errors": ["Confirm residence and W-2 box 5 for every employer."]}
+    work = {}
+    for w in f["w2"] + f["businesses"]:
         locations = {w[k].strip().upper() for k in ("work_municipality", "box20") if w.get(k)}
         if len(locations) != 1 or not locations.issubset(yd.register) or (w.get("box19") and "box18" not in w):
-            return {"outcome": "invalid", "errors": ["Verify the work municipality and local wages for each W-2."],
+            return {"outcome": "invalid", "errors": ["Verify each work municipality and W-2 local wages."],
                     "status": "Nothing was computed."}
-        w["work_municipality"] = locations.pop()
+        w["work_municipality"] = place = locations.pop()
+        if work.setdefault(w["owner"], place) != place:
+            return {"outcome": "invalid", "errors": ["Multiple work municipalities need human allocation."]}
     ret = Return(yd.year)
     fed = Federal(f, yd, ret)
     fed.run()
+    if refusals := [flag.message for flag in ret.flags if flag.level == "refuse"]:
+        return {"outcome": "invalid", "errors": refusals, "status": "A person must resolve these items."}
     pa = PA(f, yd, ret, fed.people)
     pa.run()
     Local(f, yd, ret, fed.people, pa.compensation).run()

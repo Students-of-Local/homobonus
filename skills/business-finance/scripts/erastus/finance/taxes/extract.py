@@ -346,17 +346,18 @@ def read_form(line: str) -> dict:
             facts["student"] = student[0].lower()
         if m:
             facts["school"] = m.group(1).strip()
-    rest = line
+    rest = _BOX.sub(" ", line)
     given: set[str] = set()
     for b in _BOX.finditer(line):
         box, seg = b.group(1).lower(), b.group(2).strip(" ;.,")
         if box in given and not re.fullmatch(r"1[24][a-d]?", box):  # rule 43: one form gives each box once
             out["problems"].append(f"{label} box {box} given twice")
         given.add(box)
-        rest = rest.replace(b.group(0), " ")
         amt = _amount(re.sub(r"\bcode\s+[A-Z]{1,2}\b", "", seg, flags=re.I))
         checked = bool(re.fullmatch(r"checked", seg, re.I))
         where = f"{label} box {box}" + (f" ({facts.get('employer') or facts.get('payer') or facts.get('school')})" if m else "")
+        if kind == "w2" and box in {"13", "15"} and _MONEY.search(seg):
+            out["unread"].append(where)
         if kind == "deductions":
             if box == "1" and amt is not None:
                 facts["student_loan_interest" if form == "1098-E" else "mortgage_interest"] = amt
@@ -395,6 +396,9 @@ def read_form(line: str) -> dict:
                 out["unread"].append(where)
         elif _MONEY.search(seg) or checked:
             out["unread"].append(f"{where}: {seg}")
+    heading = next(rx.match(rest) for rx, k in _TITLE_RE if k == kind and rx.match(rest))
+    if _MONEY.search(rest[heading.end():]):
+        out["unread"].append("Amount outside a recognized box")
     need = KEY_BOX.get(kind, ())
     if kind == "deductions":
         if not facts:
