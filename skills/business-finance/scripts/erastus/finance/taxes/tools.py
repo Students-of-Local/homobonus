@@ -11,6 +11,7 @@ from __future__ import annotations
 import collections
 import copy
 import dataclasses
+from decimal import Decimal
 import re
 
 from erastus.core.registry import Tool, boolean, integer, num, text
@@ -245,11 +246,18 @@ def _from_text(tool: str, handler):
             return {"error": "text is required: the person's words or the document text these amounts come from, exactly as given."}
         if tool == "business" and not _location(source, "work", a.get("work_municipality")):
             return {"error": "Confirm the business work municipality with 'I work in MUNICIPALITY.'"}
+        if tool == "529":
+            owner = "my spouse" if a.get("owner") == "spouse" else "I"
+            match = re.fullmatch(rf"{owner} contributed \$((?:\d{{1,3}}(?:,\d{{3}})+|\d+)(?:\.\d{{1,2}})?) "
+                                 r"to ([\w -]+)['’]s 529 plan\.?", source, re.I)
+            if (not match or _fold(match[2]) != _fold(a["beneficiary"])
+                    or Decimal(match[1].replace(",", "")) != Decimal(str(a["amount"]))):
+                return {"error": "Confirm the 529 contribution, owner, amount and beneficiary together."}
         for entry in session.get("tax_texts", []):
-            if _fold(entry["text"]) == _fold(source) and "business" in (tool, entry["tool"]):
-                if entry["tool"] == tool and entry["used"] == [a]:
-                    return _ok(session, "business already entered")
-                return {"error": "Use one distinct original message per business."}
+            if _fold(entry["text"]) == _fold(source) and {tool, entry["tool"]} & {"business", "529"}:
+                if entry["tool"] == tool and entry["used"] == [obj for _, obj in _pieces(tool, a)]:
+                    return _ok(session, f"{tool} already entered")
+                return {"error": "Use a distinct message per business or 529 contribution."}
         problems, used = [], []
         for kind, obj in _pieces(tool, a):
             if not obj:
@@ -263,15 +271,15 @@ def _from_text(tool: str, handler):
             used.append(kept)
         if problems:
             return {"error": "; ".join(problems) + ". Pass only amounts the text states, each under the field its label names." + _code_hint(source)}
-        if tool == "payments":
-            previous = session.setdefault("tax_payment_sources", {})
+        if tool in ("payments", "deductions"):
+            previous = session.setdefault(f"tax_{tool}_sources", {})
             if any(k in previous and previous[k] != _fold(source) for k in a):
-                return {"error": "Multiple sources for one payment. Provide a reconciled annual total in a new return."}
+                return {"error": "Multiple sources for one annual amount. Provide a reconciled annual total in a new return."}
             previous.update(dict.fromkeys(a, _fold(source)))
         out = handler(a, session)
         if "error" not in out:
             entry = {"text": source, "used": used, "tool": tool}
-            if tool != "payments" or entry not in session.get("tax_texts", []):
+            if entry not in session.get("tax_texts", []):
                 session.setdefault("tax_texts", []).append(entry)
         return out
     return checked
@@ -387,6 +395,9 @@ def about_coverage(session: dict) -> list[str]:
 def read_document(args: dict, session: dict) -> dict:
     """docs/SPEC-extract.md rule 12: code reads a form's labeled boxes, so the model copies no numbers."""
     text = " ".join(X.split_documents(args["text"]))
+    year = _facts(session).get("year", F.DEFAULT_YEAR)
+    if any(int(stated) != year for stated in X._BARE_YEAR.findall(text)):
+        return {"error": "A document year conflicts with the return. Confirm the original before proceeding."}
     r = X.read_form(text)
     kind = r["kind"]
     if not kind:

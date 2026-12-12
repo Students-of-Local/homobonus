@@ -267,3 +267,28 @@ class TaxIntake(unittest.TestCase):
         self.assertNotIn("key_lines", result)
         self.assertIn("statutory", str(result).lower())
         self.assertNotIn("tax_result", s)
+
+    def test_explicit_document_year(self):
+        for year in (2024, 2025):
+            doc = W2.replace("Box 1 $50,000", f"Box 1 $50,000 for {year}")
+            s = self.intake(doc)
+            read = CALL["tax_read_document"]({"text": doc}, s)
+            self.assertEqual("ok" in read, year == 2025)
+            self.assertEqual("key_lines" in CALL["tax_compute"]({}, s), year == 2025)
+
+    def test_contribution_label_and_beneficiary(self):
+        valid = "I contributed $5,000 to ChildA's 529 plan."
+        for text in ("I paid $5,000 for ChildA's medical bills.", valid.replace("ChildA", "ChildB"),
+                     valid.replace("I contributed", "My spouse contributed"), valid):
+            s = self.intake(text)
+            args = dict(text=text, amount=5000, beneficiary="ChildA")
+            self.assertEqual("ok" in CALL["tax_add_529"](args, s), text == valid)
+            self.assertEqual("key_lines" in CALL["tax_compute"]({}, s), text == valid)
+
+    def test_equal_deductions_from_different_sources(self):
+        first, second = "I donated $500 to church.", "I donated $500 to charity."
+        s = self.intake(first, second)
+        for _ in range(2):
+            self.assertIn("ok", CALL["tax_set_deductions"](dict(text=first, charity_cash=500), s))
+        self.assertIn("error", CALL["tax_set_deductions"](dict(text=second, charity_cash=500), s))
+        self.assertNotIn("key_lines", CALL["tax_compute"]({}, s))

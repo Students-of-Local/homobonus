@@ -10,6 +10,7 @@ import copy
 from datetime import date
 from decimal import Decimal
 
+DEFAULT_YEAR = 2025
 NUM = "number"
 BOOL = "bool"
 STR = "string"
@@ -170,7 +171,7 @@ def reconcile(f):
     """Reject conflicts before federal, state or local calculations can start."""
     joint = f["filing_status"] == "mfj"
     people = ["taxpayer", "spouse"] if joint else ["taxpayer"]
-    year = f.get("year", 2025)
+    year = f.get("year", DEFAULT_YEAR)
     pa = f.get("pa", {})
     if "main_home_us" not in f or any("ssn_valid" not in f[o] for o in people):
         yield "Confirm main_home_us and each filer's SSN validity. Omit identifiers."
@@ -217,7 +218,7 @@ def reconcile(f):
 def normalize(facts: dict) -> dict:
     """Fill defaults so the engine can read every key. Validation must pass first."""
     f = copy.deepcopy(facts)
-    f.setdefault("year", 2025)
+    f.setdefault("year", DEFAULT_YEAR)
     for who in ("taxpayer", "spouse"):
         p = f.get(who)
         if p is None:

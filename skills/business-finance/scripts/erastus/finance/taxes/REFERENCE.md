@@ -82,6 +82,9 @@ originals and replay intake. Do not carry an estimate across a change.
    in the same sentence and enter `months_lived_with_you`. Partial-year residence
    and invalid SSNs require human review. Never collect the identifier.
 5. Use `tax_set_deductions`, `tax_set_payments` and `tax_add_529` for annual amounts.
+   Use a single reconciled source for each annual field. For a 529, have the person
+   confirm `I contributed $AMOUNT to NAME's 529 plan.` or use `My spouse contributed`
+   for the other owner. Use one original message per contribution.
    Use `pa_able_taxpayer` or `pa_able_spouse` for ABLE. A 1098-E already records
    borrower interest. Do not repeat it as a separate payment.
 6. Call `tax_compute`. If it returns an error or invalid facts, report the missing
