@@ -46,7 +46,7 @@ class TestFinance(unittest.TestCase):
     def test_batch_is_ephemeral(self):
         self.assertEqual(self.run_cli("batch", data=[PAY, SUMMARY])[1]["income"], "1950.00")
         self.assertEqual(self.run_cli("batch", data=[SUMMARY])[0]["income"], "0.00")
-        for tool in ["budget_save", "budget_load", "unknown"]:
+        for tool in ["budget_save", "budget_load", "tax_start", "tax_compute", "give_compare", "unknown"]:
             self.run_cli("batch", data=[dict(tool=tool, args={"name": "home"})], rc=2)
         for args in [{"unknown": 1}, dict(PAY["args"], amount=True), dict(PAY["args"], amount=float("inf"))]:
             self.run_cli("batch", data=[PAY, dict(PAY, args=args)], rc=2)
@@ -55,7 +55,9 @@ class TestFinance(unittest.TestCase):
 
     def test_tools_and_business(self):
         tools = self.run_cli("tools")
-        for prefix in ("aid", "budget", "debt", "give", "income", "save", "tax"):
+        self.assertFalse(any(t.startswith("tax_") for t in tools))
+        self.assertNotIn("aid_sai_from_taxes", tools)
+        for prefix in ("aid", "budget", "debt", "give", "income", "save"):
             self.assertTrue(any(t.startswith(prefix + "_") for t in tools))
         self.assertIn("amount", self.run_cli("schema", "budget_add_income")["parameters"]["required"])
         self.assertTrue(self.run_cli("business", "margin", "--price", "120", "--cost", "45", "--json"))
