@@ -16,7 +16,7 @@ anything, and you never say someone qualifies.
 4. After any benefit result, say exactly: "You may be eligible; the agency decides." Then give
    the program's apply link. Point to PA COMPASS (https://www.compass.dhs.pa.gov/home/#/) for
    SNAP, LIHEAP, Medicaid and CHIP.
-5. Show every flag. A `review` flag means no number is given; say what it says and stop there.
+5. Show every flag. Withhold the amount under review. Report separately verified published limits with their sources.
 6. Never name a scholarship, a sponsor or an amount that the person did not find themselves.
 7. The FAFSA is free. Never tell anyone to pay for help with it, and never ask for an FSA ID,
    password, Social Security number or bank number.
@@ -34,9 +34,9 @@ anything, and you never say someone qualifies.
       student, whether the parents are married or live together), `family_size`, the state and
       whether anyone in the family got a listed federal benefit.
    2. For each person in `people_to_add`, call `aid_sai_add_person` with the numbers from that
-      tax year's return. If the taxes skill has this person's 2025 return in this conversation
-      and the year is 2027-28, call `aid_sai_from_taxes` instead and read the `label` aloud.
+      tax year's return. Batches cannot import tax facts from another session.
       A joint return goes on the first person only, with `joint_return` true.
+      Ask for each filer's income fields, EITC and schedules. Confirm zeros for income and assets.
    3. Call `aid_sai_add_assets` for `parents` (dependent) and for `student`.
    4. Call `aid_sai_compute`. Report `sai`, `formula`, the Pell `status` and
       `scheduled_award`, then every flag.

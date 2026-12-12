@@ -138,7 +138,7 @@ def single_payment(amount, payment, loan_date: date, pay_date: date) -> dict:
         t, f = unit_periods(loan_date, pay_date, "yearly")
         w = Fraction(1)
     apr = apr_actuarial([(Decimal(amount), 0, Fraction(0))], [(Decimal(payment), t, f)], w)
-    return {"apr": round2(apr), "w": w, "t": t, "f": f, "days": days}
+    return {"apr": round2(apr), "exact": apr, "w": w, "t": t, "f": f, "days": days}
 
 
 def tolerance_ok(disclosed, actual, irregular: bool) -> bool:

@@ -16,7 +16,6 @@ from erastus.core.money import D, whole
 CENT = Decimal("0.01")
 LABEL = "assumption, not a prediction"
 OWNERS = ("taxpayer", "spouse")
-FACT_YEAR = 2025  # the tax year the account facts describe
 NO_ADVICE = ("These are account types and math, not a pick. For advice on what to buy, see a fee-only "
              "fiduciary adviser.")
 
@@ -117,7 +116,7 @@ def _fits(value) -> bool | str:
     return "ask" if value is None else bool(value)
 
 
-def compare(child_birth_year=None, child_earned_income=None, us_citizen=None, has_ssn=None, pa_resident=None) -> dict:
+def compare(child_birth_year=None, child_earned_income=None, us_citizen=None, has_ssn=None, pa_resident=None, setup_year=None) -> dict:
     """SPEC rules 11 to 13."""
     d = data()
     a, cov, cus, roth, tr = d["a529"], d["coverdell"], d["custodial"], d["roth"], d["trump"]
@@ -138,7 +137,9 @@ def compare(child_birth_year=None, child_earned_income=None, us_citizen=None, ha
     accounts.append({"account": "529 plan", "fits": True, "why": "Anyone can open one for a child.", "facts": facts_529,
                      "numbers": {"pa_deduction_2025": a["pa_deduction"]["amount"], "roth_rollover_lifetime": a["roth_lifetime"]}})
 
-    accounts.append({"account": "Coverdell ESA", "fits": child_birth_year is None or FACT_YEAR - child_birth_year < cov["under_age"],
+    age = None if child_birth_year is None or setup_year is None else setup_year - child_birth_year
+    coverdell = "ask" if age is None or age == cov["under_age"] else 0 <= age < cov["under_age"]
+    accounts.append({"account": "Coverdell ESA", "fits": coverdell,
                      "why": f"Contributions only before the child turns {cov['under_age']} (unless special needs).",
                      "facts": [{"fact": (f"At most ${cov['annual']:,} a year in total for one child, in cash. Full contribution only if the giver's MAGI is under "
                                          f"${cov['magi']:,} (${cov['magi_joint']:,} joint). Contributions are not deductible; growth is tax free until withdrawn."),
@@ -166,7 +167,12 @@ def compare(child_birth_year=None, child_earned_income=None, us_citizen=None, ha
         pilot = "ask"
     else:
         pilot = tr["pilot_born_from"] <= child_birth_year <= tr["pilot_born_to"] and bool(us_citizen) and bool(has_ssn)
-    accounts.append({"account": "Trump account", "fits": _fits(has_ssn),
+    fits = "ask"
+    if has_ssn is False:
+        fits = False
+    elif child_birth_year is not None and setup_year is not None:
+        fits = 0 <= setup_year - child_birth_year < 18 and _fits(has_ssn)
+    accounts.append({"account": "Trump account", "fits": fits,
                      "why": "Needs a valid SSN and the child under 18 at the end of the year it is set up.",
                      "pilot_1000_fits": pilot,
                      "facts": [{"fact": (f"One-time ${tr['pilot']:,} federal contribution for U.S. citizen children born {tr['pilot_born_from']} through {tr['pilot_born_to']} "
@@ -198,7 +204,9 @@ def pa_529(contributions: list[dict], income: dict | None = None) -> dict:
         row["total"] += allowed
     for owner, row in per_owner.items():
         inc = income.get(owner)
-        if inc is not None and row["total"] > whole(inc):
+        if inc is None or inc < 0:
+            return {"error": f"Confirm pa_income_{owner}, including zero, before estimating a deduction."}
+        if row["total"] > whole(inc):
             flags.append({"level": "info", "message": f"The {owner}'s deduction is limited to that person's own PA taxable income (${whole(inc):,}).", "cite": cite(a["pa_income_cap"])})
             row["total"] = max(whole(inc), 0)
     total = sum(r["total"] for r in per_owner.values())
@@ -211,4 +219,4 @@ def pa_529(contributions: list[dict], income: dict | None = None) -> dict:
             "tax_add_529_calls": [{"owner": o, "beneficiary": b, "amount": float(amt),
                                    "text": f"{'My spouse' if o == 'spouse' else 'I'} contributed {D(amt):,.2f} to {b}'s PA 529 account in 2025."}
                                   for (o, b), amt in sums.items()],
-            "next": "Call tax_add_529 once for each item in tax_add_529_calls (one per owner and child, amounts combined) so the PA-40 return carries them."}
+            "next": "Review the totals by owner and child with a preparer. Batches cannot update a return."}

@@ -46,7 +46,7 @@ def _as_of(args: dict) -> tuple[date | None, str | None]:
 
 def _taken(b: dict, name: str) -> bool:
     n = name.strip().lower()
-    return any(x["name"].lower() == n for x in b["income"] + b["expenses"])
+    return any(x["name"].lower() == n for x in b["income"] + b["expenses"] + b["goals"])
 
 
 def _item_errors(args: dict, b: dict) -> list[str]:
@@ -70,6 +70,8 @@ def _item(args: dict) -> dict:
     item = {"name": args["name"].strip(), "amount": args["amount"], "frequency": args["frequency"]}
     if args.get("next_date") not in (None, ""):
         item["next_date"] = args["next_date"]
+    if "semimonthly_days" in args:
+        item["semimonthly_days"] = args["semimonthly_days"]
     return item
 
 
@@ -143,8 +145,8 @@ def goal_add(args: dict, session: dict) -> dict:
     name = args.get("name")
     if not isinstance(name, str) or not name.strip():
         errors.append("name must be short text, e.g. Car repair")
-    elif any(g["name"].lower() == name.strip().lower() for g in b["goals"]):
-        errors.append(f"goal {name!r} already exists; use goal_progress to add money to it")
+    elif _taken(b, name):
+        errors.append(f"name {name!r} is already used; pick another name")
     if (e := _amount(args.get("target"), "target")):
         errors.append(e)
     saved = args.get("saved", 0) or 0
@@ -289,7 +291,8 @@ def load(args: dict, session: dict) -> dict:
 
 _freq = text("how often", list(E.FREQUENCIES))
 _asof = text("today's date YYYY-MM-DD (optional)")
-_next = text("next date it happens YYYY-MM-DD (optional)")
+_next = text("next date it happens YYYY-MM-DD (required for semimonthly cash flow)")
+_days = array("Two semimonthly days in order, e.g. [15, 31]. Use 31 for month end.", {"type": "integer"})
 _event = {"type": "object", "properties": {
     "name": text("short name"), "amount": num("dollars"), "date": text("date YYYY-MM-DD"),
     "kind": text("income or expense", ["income", "expense"]),
@@ -298,12 +301,12 @@ T = "erastus-budgeting"
 TOOLS = [
     Tool("budget_add_income", "Add one take-home income source.", {
         "name": text("short name, e.g. Job"), "amount": num("take-home dollars each time"), "frequency": _freq,
-        "next_date": _next,
+        "next_date": _next, "semimonthly_days": _days,
     }, add_income, T, ["name", "amount", "frequency"]),
     Tool("budget_add_expense", "Add one planned expense with its category.", {
         "name": text("short name, e.g. Rent"), "amount": num("dollars each time"), "frequency": _freq,
         "category": text("category", list(E.CATEGORIES)), "essential": boolean("must pay even in a hard month"),
-        "next_date": _next,
+        "next_date": _next, "semimonthly_days": _days,
     }, add_expense, T, ["name", "amount", "frequency", "category"]),
     Tool("budget_remove_item", "Remove an income, expense or goal by name.", {"name": text("item name")}, remove_item, T, ["name"]),
     Tool("budget_summary", "Show the monthly budget and money left to assign.", {}, do_summary, T),

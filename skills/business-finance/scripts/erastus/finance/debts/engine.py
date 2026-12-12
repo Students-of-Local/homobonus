@@ -101,27 +101,35 @@ def plan(debts: list[dict], method: str, extra=0, order: list[str] | None = None
         raise ValueError("extra must be 0 or more")
     seq = [] if method == "minimums" else plan_order(debts, method, order)
     bal = {d["name"]: cents(d["balance"]) for d in debts}
-    paid_month = {n: None for n in bal}
+    paid_month = {n: None if b else 0 for n, b in bal.items()}
     interest = {n: 0 for n in bal}
     by = {d["name"]: d for d in debts}
     budget = None
+    shortfall = 0
+    flags = []
     total_paid = 0
     month = 0
     while any(b > 0 for b in bal.values()) and month < MAX_MONTHS:
         month += 1
         days = days_in(start, month) if interest_method == "daily" else None
-        mins = {}
+        mins, accrued = {}, {}
         for n, b in bal.items():
             if b <= 0:
                 continue
             i = monthly_interest(b, by[n]["apr"], interest_method, days)
             mins[n] = minimum_payment(b, i, by[n])
-            bal[n] = b + i
-            interest[n] += i
+            accrued[n] = i
         if budget is None:
             budget = sum(mins.values()) + cents(extra)
+        if sum(mins.values()) > budget:
+            shortfall = sum(mins.values()) - budget
+            flags.append({"level": "review", "message": f"Month {month} minimums exceed the budget by ${dollars(shortfall)}. Totals stop before that month.", "cite": "Monthly minimums minus budget"})
+            month -= 1
+            break
         spent = 0
         for n, m in mins.items():
+            bal[n] += accrued[n]
+            interest[n] += accrued[n]
             bal[n] -= m
             spent += m
         if method != "minimums":
@@ -139,21 +147,21 @@ def plan(debts: list[dict], method: str, extra=0, order: list[str] | None = None
             if bal[n] <= 0 and paid_month[n] is None:
                 paid_month[n] = month
     rows = []
-    flags = []
     for d in debts:
         n = d["name"]
         row = {"name": n, "payoff_month": paid_month[n], "interest": dollars(interest[n])}
-        if paid_month[n] is None:
+        if paid_month[n] is None and not shortfall:
             row["never_paid"] = True
             row["balance_after_600_months"] = dollars(bal[n])
-            flags.append({"level": "review", "message": f"{n} is not paid off in {MAX_MONTHS} months: its payment does not cover its interest.", "cite": "SPEC-debts rule 7"})
-        elif start:
+            flags.append({"level": "review", "message": f"{n} still owes ${dollars(bal[n])} after {MAX_MONTHS} months. Totals cover only those months.", "cite": "SPEC-debts rule 7"})
+        elif start and paid_month[n]:
             row["payoff_date"] = month_label(start, paid_month[n])
         rows.append(row)
-    done = [r["payoff_month"] for r in rows if r["payoff_month"]]
     out = {
+        "shortfall": dollars(shortfall), "shortfall_month": month + 1 if shortfall else None,
         "method": method, "order": seq, "monthly_budget": dollars(budget or 0), "debts": rows,
-        "months": max(done) if len(done) == len(rows) else None,
+        "months": month if not any(bal.values()) else None, "months_simulated": month,
+        "paid_off": not any(bal.values()), "balance_remaining": dollars(sum(bal.values())),
         "total_interest": dollars(sum(interest.values())), "total_paid": dollars(total_paid),
         "interest_method": interest_method, "estimate": RULES["interest"][interest_method]["label"],
         "flags": flags,
@@ -166,7 +174,8 @@ def plan(debts: list[dict], method: str, extra=0, order: list[str] | None = None
 def compare(debts, extra=0, order=None, interest_method="monthly", start=None) -> dict:
     methods = ["avalanche", "snowball"] + (["custom"] if order else []) + ["minimums"]
     plans = {m: plan(debts, m, extra if m != "minimums" else 0, order, interest_method, start) for m in methods}
-    summary = {m: {"months": p["months"], "total_interest": p["total_interest"], "total_paid": p["total_paid"]} for m, p in plans.items()}
+    fields = ("shortfall", "shortfall_month", "months", "months_simulated", "paid_off", "balance_remaining", "total_interest", "total_paid", "flags")
+    summary = {m: {k: p[k] for k in fields} for m, p in plans.items()}
     finished = {m: p for m, p in plans.items() if p["months"] is not None}
     out = {"summary": summary, "plans": plans}
     if finished:
@@ -213,8 +222,8 @@ def repayment_disclosure(balances: list[tuple], dmin, pmin, promo_months: int = 
     """Appendix M1 estimates computed as the Appendix M2 sample code does.
 
     balances: [(dollars, apr_percent)], any order; sorted lowest APR first (M1 (b)(4)(ix)).
-    A promotional rate, if any, is the lowest-APR balance's rate; regular_apr replaces it from
-    month promo_months on. pmin is a percent (2 means 2 percent).
+    A promotional rate, if any, is the lowest-APR balance's rate; regular_apr replaces it after
+    all promo_months have elapsed. pmin is a percent (2 means 2 percent).
     """
     with localcontext() as ctx:
         ctx.prec = 34
@@ -228,7 +237,8 @@ def repayment_disclosure(balances: list[tuple], dmin, pmin, promo_months: int = 
         # 36-month payment, M1 (d) and M2
         x1a = per[0]
         if promo_months and rrate is not None:
-            x1a = (Decimal(promo_months) / 36) * per[0] + (1 - Decimal(promo_months) / 36) * (rrate / 365) * days
+            promo_share = Decimal(min(promo_months, 36)) / 36
+            x1a = promo_share * per[0] + (1 - promo_share) * (rrate / 365) * days
         weighted = (cbal[0] * x1a + sum(c * p for c, p in zip(cbal[1:], per[1:]))) / tbal
         if weighted == 0:
             pmt36 = _r2(tbal / 36)
@@ -242,7 +252,7 @@ def repayment_disclosure(balances: list[tuple], dmin, pmin, promo_months: int = 
         while tbal > 0 and month < MAX_MONTHS:
             month += 1
             pmt = _r2(pmin * tbal)
-            if promo_months and rrate is not None and month >= promo_months:
+            if promo_months and rrate is not None and month > promo_months:
                 per[0] = (rrate / 365) * days
             if pmt < dmin:
                 pmt = dmin
@@ -263,6 +273,10 @@ def repayment_disclosure(balances: list[tuple], dmin, pmin, promo_months: int = 
             total += pmt
             tbal = sum(cbal)
     m1 = RULES["m1"]
+    if tbal > 0 and month == MAX_MONTHS:
+        return {"never_pays_off": None, "months": None, "months_simulated": month,
+                "balance_remaining": str(_r2(tbal)), "warning": "Payoff unresolved at the simulation limit.",
+                "first_minimum": str(_r2(first_min)), "first_interest": str(_r2(first_fc))}
     if tbal > 0:  # negative or no amortization, 1026.7(b)(12)(ii)
         return {
             "never_pays_off": True, "first_minimum": str(_r2(first_min)), "first_interest": str(_r2(first_fc)),
@@ -305,24 +319,31 @@ def _payoff(bal: int, payment: int, rate_for_month) -> dict:
 
 
 def transfer(balance, apr, payment, fee_pct, promo_apr, promo_months: int, go_to_apr) -> dict:
+    if not 0 <= promo_months <= MAX_MONTHS:
+        raise ValueError(f"promo_months must be from 0 to {MAX_MONTHS}")
     b, p = cents(balance), cents(payment)
     fee = _round_cents(Decimal(b) * D(fee_pct) / 100)
     stay = _payoff(b, p, lambda m: apr)
     move = _payoff(b + fee, p, lambda m: promo_apr if m <= promo_months else go_to_apr)
-    # balance when the promo ends
-    bal = b + fee
-    for m in range(1, promo_months + 1):
-        bal += monthly_interest(bal, promo_apr)
-        bal -= min(p, bal)
-    n = promo_months
-    if n > 0:
-        r = D(promo_apr) / 1200
-        if r == 0:
-            clear = _round_cents(Decimal(b + fee) / n)
-        else:
-            clear = _round_cents(Decimal(b + fee) * r / (1 - (1 + r) ** -n))
-    else:
-        clear = None
+
+    def remaining(payment):
+        bal = b + fee
+        for _ in range(promo_months):
+            bal = max(0, bal + monthly_interest(bal, promo_apr) - payment)
+            if not bal:
+                break
+        return bal
+
+    bal, clear = remaining(p), None
+    if promo_months:
+        # Find the smallest whole-cent payment that clears the actual rounded schedule.
+        low, clear = 0, b + fee + monthly_interest(b + fee, promo_apr)
+        while low < clear:
+            mid = (low + clear) // 2
+            if remaining(mid):
+                low = mid + 1
+            else:
+                clear = mid
 
     def show(s, fees):
         return {"months": s["months"], "interest": dollars(s["interest"]), "fees": dollars(fees),
@@ -365,7 +386,7 @@ def amortize(principal, apr, months: int | None = None, payment=None) -> dict:
             pay = _round_cents(Decimal(P) / months) if r == 0 else _round_cents(Decimal(P) * r / (1 - (1 + r) ** -months))
     else:
         pay = cents(payment)
-    bal, rows, total_int = P, [], 0
+    bal, rows, total_int, paid = P, [], 0, 0
     while bal > 0 and len(rows) < MAX_MONTHS:
         i = _round_cents(Decimal(bal) * r)
         if len(rows) == 0 and pay <= i:
@@ -375,9 +396,12 @@ def amortize(principal, apr, months: int | None = None, payment=None) -> dict:
             x = bal + i  # the last payment clears the balance
         bal = bal + i - x
         total_int += i
+        paid += x
         rows.append({"n": len(rows) + 1, "payment": dollars(x), "interest": dollars(i), "principal": dollars(x - i), "balance": dollars(bal)})
+    if bal > 0:
+        raise ValueError(f"Unpaid balance after {MAX_MONTHS} payments. Check the payment or term.")
     return {"payment": dollars(pay), "months": len(rows), "total_interest": dollars(total_int),
-            "total_paid": dollars(P + total_int), "rows": rows, "final_payment": rows[-1]["payment"] if rows else "0.00"}
+            "total_paid": dollars(paid), "rows": rows, "final_payment": rows[-1]["payment"] if rows else "0.00"}
 
 
 # ---------- DTI (rule 13) ----------

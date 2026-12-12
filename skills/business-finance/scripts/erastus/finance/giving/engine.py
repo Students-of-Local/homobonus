@@ -13,6 +13,7 @@ from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 
+from erastus.finance import tax_error
 from erastus.core.money import D, whole
 
 KINDS = ("cash", "noncash")
@@ -159,6 +160,8 @@ def in_year(donations: list[dict], year: int | None) -> list[dict]:
 
 def check(donations: list[dict], year: int | None = None) -> dict:
     """SPEC rules 7 to 15 over the log."""
+    if year != 2025:
+        return {"error": "give_check requires year=2025, the supported publication year."}
     rows = in_year(donations, year)
     per = []
     for i, d in enumerate(rows, 1):
@@ -281,8 +284,8 @@ def compare(facts: dict, donations: list[dict]) -> dict:
     if not ded:
         base.pop("deductions")
     a = compute(copy.deepcopy(base))
-    if a["outcome"] == "invalid":
-        return {"error": "The tax facts are not valid: " + "; ".join(a["errors"])}
+    if error := tax_error(a):
+        return {"error": error}
     agi = a["lines"].get("f1040.11b", 0)
     amounts = buckets(donations, 2025)
     lim = agi_limits(agi, amounts)
@@ -291,6 +294,8 @@ def compare(facts: dict, donations: list[dict]) -> dict:
     d2 = with_gifts.setdefault("deductions", {})
     d2.update({"charity_cash": cash, "charity_noncash": noncash, "force_itemize": True})
     b = compute(with_gifts)
+    if error := tax_error(b):
+        return {"error": error}
     net_a, net_b = _net(a), _net(b)
     path = lambda o, net: {"deduction_f1040_12e": o["lines"].get("f1040.12e"), "total_tax_f1040_24": o["lines"].get("f1040.24"),
                            "net_federal": net, "outcome": o["outcome"]}
@@ -363,7 +368,20 @@ def gift_check(gifts: list[dict], year: int = 2025, split_with_spouse: bool = Fa
     if split_with_spouse:
         reasons.append({"reason": "You chose to split gifts with your spouse. Splitting requires Form 709 whatever the amount; your spouse may need to file too.", "cite": rc("splitting")})
     noncitizen_spouse_total = 0
+    # Every call covers one year. Apply an election once to the beneficiary's annual total.
+    annual, entries = {}, []
     for g in gifts:
+        if g.get("kind") != "qtp_529":
+            entries.append(g)
+            continue
+        if g["donee"] not in annual:
+            annual[g["donee"]] = dict(g, amount=Decimal(0))
+            entries.append(annual[g["donee"]])
+        total = annual[g["donee"]]
+        if total.get("elect_5yr") != g.get("elect_5yr"):
+            raise ValueError("Confirm one elect_5yr answer per beneficiary and year.")
+        total["amount"] += D(g["amount"])
+    for g in entries:
         kind = g.get("kind", "present")
         donee = g["donee"]
         amt = D(g["amount"])
@@ -380,6 +398,8 @@ def gift_check(gifts: list[dict], year: int = 2025, split_with_spouse: bool = Fa
             row["notes"].append("Gift of your entire interest to a charity: no Form 709 needed if these are your only gifts.")
         elif kind == "future_interest":
             row["future"] += amt * share
+        elif kind == "qtp_529" and amt > excl and "elect_5yr" not in g:
+            raise ValueError("Confirm elect_5yr for the beneficiary's annual 529 total.")
         elif kind == "qtp_529" and g.get("elect_5yr") and amt > excl:
             cap = excl * rules["qtp_years"]
             elected = min(amt, D(cap))

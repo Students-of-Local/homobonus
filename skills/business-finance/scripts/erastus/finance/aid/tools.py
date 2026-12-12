@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import date
 
+from erastus.finance import tax_error
 from erastus.core.registry import Tool, array, boolean, integer, num, text
 
 from . import benefits as B
@@ -66,7 +67,7 @@ def dependency_check(args: dict, session: dict) -> dict:
     born = args.get("birth_date")
     if born is not None:
         try:
-            date.fromisoformat(born)
+            args = dict(args, birth_date=date.fromisoformat(born).isoformat())
         except (TypeError, ValueError):
             errors.append("birth_date must be YYYY-MM-DD")
     if errors:
@@ -91,16 +92,32 @@ def sai_start(args: dict, session: dict) -> dict:
             "state": args.get("state") or "PA", "means_tested_benefit": bool(args.get("means_tested_benefit")),
             "is_parent": args.get("student_is_parent"), "persons": {}, "assets": {}}
     _state(session)["case"] = case
-    if args["dependent"]:
-        need = ["parent"] + (["parent_spouse (skip if on a joint return)"] if args["married"] else []) + ["student"]
-    else:
-        need = ["student"] + (["student_spouse (skip if on a joint return)"] if args["married"] else [])
+    need = [r + (" (skip if on a joint return)" if r.endswith("_spouse") else "") for r in _roles(case)]
     return {"ok": True, "award_year": yr, "tax_year": S.year(yr)["tax_year"], "people_to_add": need,
-            "next": "Call aid_sai_add_person for each person (or aid_sai_from_taxes), aid_sai_add_assets, then aid_sai_compute. A joint tax return goes on the first person only."}
+            "next": "Call aid_sai_add_person for each person, aid_sai_add_assets, then aid_sai_compute. A joint tax return goes on the first person only."}
 
 
 def _case(session) -> dict | None:
     return _state(session).get("case")
+
+
+def _roles(case, people=None):
+    people = case["persons"] if people is None else people
+    roles = ["parent", "student"] if case["dependent"] else ["student"]
+    if case["married"] and not people.get(roles[0], {}).get("joint_return"):
+        roles.insert(1, roles[0] + "_spouse")
+    return roles
+
+
+def _save_person(case, role, person):
+    people = {**case["persons"], role: person}
+    lead = "parent" if case["dependent"] else "student"
+    joint = bool(person.get("joint_return"))
+    if joint != (person.get("filing_status") == "mfj") or (joint and (not case["married"] or role != lead)):
+        return "A joint return needs mfj and joint_return=true on the married lead contributor only."
+    if extra := people.keys() - set(_roles(case, people)):
+        return f"Unexpected or duplicate contributor: {sorted(extra)}. Check the spouse and joint return."
+    case["persons"] = people
 
 
 def add_person(args: dict, session: dict) -> dict:
@@ -126,14 +143,11 @@ def add_person(args: dict, session: dict) -> dict:
             errors.append(f"{k} cannot be negative")
     if errors:
         return {"error": "; ".join(errors)}
-    spouse_of = {"parent_spouse": "parent", "student_spouse": "student"}
-    if role in spouse_of and case["persons"].get(spouse_of[role], {}).get("joint_return"):
-        return {"error": f"the {spouse_of[role]} entry is a joint return that already includes the spouse; do not add {role}"}
     person = {k: v for k, v in args.items() if v is not None and k != "role"}
     if not person["filed_taxes"]:
         person.pop("filing_status", None)
-    person["joint_return"] = bool(args.get("joint_return")) and status == "mfj"
-    case["persons"][role] = person
+    if error := _save_person(case, role, person):
+        return {"error": error}
     return {"ok": True, "saved": role, "people": sorted(case["persons"]), "next": "Add the next person, the assets, then call aid_sai_compute."}
 
 
@@ -151,12 +165,13 @@ def from_taxes(args: dict, session: dict) -> dict:
         return {"error": "no tax facts in this session; enter them with the taxes skill first, or use aid_sai_add_person"}
     from erastus.finance.taxes.engine import compute
     result = compute(facts)
-    if result.get("outcome") in ("invalid", "refused"):
-        return {"error": f"the tax return could not be prepared ({result.get('outcome')}); fix it in the taxes skill or enter numbers with aid_sai_add_person"}
+    if error := tax_error(result):
+        return {"error": error}
     mapped = S.from_tax_result(result, facts)
     person = mapped["person"]
     person["joint_return"] = person["filing_status"] == "mfj" and role in ("parent", "student")
-    case["persons"][role] = person
+    if error := _save_person(case, role, person):
+        return {"error": error}
     flags = [{"level": "review", "message": "IRA and pension rollovers, the Schedule A to H question and a foreign income exclusion are not in this mapping when the taxes skill did not prepare them; the person must check them on the FAFSA.",
               "cite": S.cite("fafsa2728", "Student and Parent 2025 Tax Return Information")}]
     return {"ok": True, "saved": role, "award_year": "2027-28", "tax_year": 2025,
@@ -189,7 +204,9 @@ def sai_compute(args: dict, session: dict) -> dict:
     if not case:
         return {"error": "no SAI case; call aid_sai_start first"}
     p = case["persons"]
-    need = ["student"] + (["parent"] if case["dependent"] else [])
+    need = _roles(case)
+    if p.keys() - set(need):
+        return {"error": "Unexpected contributor. Check the spouse and joint return."}
     missing = [r for r in need if r not in p]
     if missing:
         return {"error": f"add these people first with aid_sai_add_person: {missing}"}

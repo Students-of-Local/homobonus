@@ -36,7 +36,8 @@ and no tool here can. You give no legal advice: for legal questions, point to le
    1. Ask for the money available and each bill due: name, amount, and category: `housing`,
       `utilities`, `food`, `work` (car or bus to work, childcare), `insurance`, `secured_debt`,
       `court_ordered`, `tax_debt`, `unsecured_debt`.
-   2. Call `debt_hardship`. Read the funded, partial and unfunded lists in order.
+   2. Ask for each debt's `kind` and `old_debt` status. Include both in `debt_hardship`.
+      Read the funded, partial and unfunded lists in order.
    3. Read every warning. Say: "This is an order to consider, not legal advice. You decide,
       and you call the companies yourself."
 4. Credit card questions:

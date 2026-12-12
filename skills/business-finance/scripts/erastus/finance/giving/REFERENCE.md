@@ -31,9 +31,8 @@ tool here can.
    appraisal, Form 1098-C.
 2. Call `give_add` for each one.
 3. Call `give_check` with `year` 2025. Tell the person each record they still need.
-4. If they itemize or might, call `give_limits` with their AGI (Form 1040 line 11b).
-5. If they started a return with the tax tools, call `give_compare`. Report `better`,
-   `savings` and both paths. Say PA tax does not change.
+4. If they itemize or might, call `give_limits` with only 2025 donations and their AGI (Form 1040 line 11b).
+5. Comparing return scenarios requires a separate host with verified tax facts. Stop here for that request in a batch.
 6. For next year's planning, call `give_2026` and say every note is for 2026.
 7. If they are unsure a charity qualifies, call `give_find_charity` and give them the URL.
 
@@ -45,8 +44,8 @@ tool here can.
    not).
 2. Ask whether they and their spouse will split gifts, and the total taxable gifts on any
    earlier Form 709.
-3. Call `gift_check` with the list. For a 529 deposit over $19,000 ask whether they will make
-   the five-year election (`elect_5yr`).
+3. Confirm the gift year (2025 or 2026). Call `gift_check` with that year and the list. Confirm the annual 529 total per beneficiary and use one
+   five-year election answer (`elect_5yr`) for all installments.
 4. Report `form_709_required` with each reason, then read the `say` line: tax is owed only
    after the lifetime amount is used up.
 5. If the person received a gift, call `gift_received` and explain each note.

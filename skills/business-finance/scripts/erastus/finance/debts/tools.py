@@ -122,7 +122,7 @@ def do_compare(args: dict, session: dict) -> dict:
     out = E.compare(debts, args.get("extra") or 0, args.get("order"), args.get("interest_method") or "monthly", _month(args.get("start_month")))
     out.pop("plans")
     out["note"] = RULES["methods"]["snowball"]["label"]
-    out["say"] = "Show the summary table. The person chooses the method; do not choose for them."
+    out["say"] = "Show every flag, remaining balance and simulation horizon. Only paid_off plans have final totals. The person chooses."
     return out
 
 
@@ -147,6 +147,8 @@ def card_disc(args: dict, session: dict) -> dict:
     if floor is None:
         floor = 20
     promo = args.get("promo_months") or 0
+    if not 0 <= promo <= E.MAX_MONTHS:
+        return {"error": f"promo_months must be from 0 to {E.MAX_MONTHS}"}
     if promo and args.get("promo_apr") is None:
         return {"error": "promo_months needs promo_apr"}
     if promo:
@@ -172,8 +174,8 @@ def card_bt(args: dict, session: dict) -> dict:
 @_guard
 def loan_apr(args: dict, session: dict) -> dict:
     n = int(args["number_of_payments"])
-    if n < 1:
-        return {"error": "number_of_payments must be 1 or more"}
+    if not 1 <= n <= E.MAX_MONTHS:
+        return {"error": f"number_of_payments must be from 1 to {E.MAX_MONTHS}"}
     freq = args["frequency"]
     _num(args, "amount_financed"); _num(args, "payment"); _num(args, "first_payment"); _num(args, "final_payment")
     ld, fd = _date(args, "loan_date"), _date(args, "first_payment_date")
@@ -196,7 +198,7 @@ def loan_apr(args: dict, session: dict) -> dict:
     out["cite"] = cite("apr_tolerance")
     flags = []
     if args.get("disclosed_apr") is not None:
-        ok = J.tolerance_ok(args["disclosed_apr"], out["apr"], out["irregular"])
+        ok = J.tolerance_ok(args["disclosed_apr"], r["exact"], out["irregular"])
         out["disclosed_apr"] = args["disclosed_apr"]
         out["within_tolerance"] = ok
         out["tolerance_points"] = RULES["apr_tolerance"]["irregular" if out["irregular"] else "regular"]
@@ -269,6 +271,7 @@ _plan_params = {
     "start_month": text("first month YYYY-MM, for payoff dates"),
 }
 _bill = {"type": "object", "properties": {
+    "kind": _debt_params["kind"], "old_debt": _debt_params["old_debt"],
     "name": {"type": "string"},
     "category": {"type": "string", "enum": list(E.CATEGORIES)},
     "amount": {"type": "number"},
