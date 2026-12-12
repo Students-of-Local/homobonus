@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import copy
 from datetime import date
+from decimal import Decimal
 
 NUM = "number"
 BOOL = "bool"
@@ -160,7 +161,52 @@ def validate(facts: dict) -> list[str]:
         for i, d in enumerate(facts.get("dependents", [])):
             if not d.get("dob"):
                 errors.append(f"facts.dependents[{i}].dob: required (age tests decide every credit)")
+        if not errors:
+            errors.extend(reconcile(facts))
     return errors
+
+
+def reconcile(f):
+    """Reject conflicts before federal, state or local calculations can start."""
+    joint = f["filing_status"] == "mfj"
+    people = ["taxpayer", "spouse"] if joint else ["taxpayer"]
+    year = f.get("year", 2025)
+    pa = f.get("pa", {})
+    if "main_home_us" not in f or any("ssn_valid" not in f[o] for o in people):
+        yield "Confirm main_home_us and each filer's SSN validity. Omit identifiers."
+    for person in [f["taxpayer"], f.get("spouse", {}), *f.get("dependents", [])]:
+        if person.get("dob") and date.fromisoformat(person["dob"]).year > year:
+            yield "Birth date after return year. Check the date."
+    dependents = [(" ".join(d.get("name", "").casefold().split()), d["dob"]) for d in f.get("dependents", [])]
+    if len(set(dependents)) != len(dependents):
+        yield "Duplicate dependent. Confirm each name and birth date."
+    if not joint:
+        items = [item for key in ("w2", "f1099int", "f1099div", "f1099nec", "f1099g", "businesses")
+                 for item in f.get(key, [])] + pa.get("contributions_529", [])
+        if any(item.get("owner") == "spouse" for item in items) or any(
+                k.endswith("_spouse") for group in (f.get("payments", {}), f.get("deductions", {}), pa) for k in group):
+            yield "Spouse income, withholding and payments need a joint return or separate human allocation."
+    for owner in people:
+        businesses = [b for b in f.get("businesses", []) if b.get("owner", "taxpayer") == owner]
+        gross = sum(Decimal(str(b.get("gross_receipts", 0))) for b in businesses)
+        nec = sum(Decimal(str(d.get("box1", 0))) for d in f.get("f1099nec", [])
+                  if d.get("owner", "taxpayer") == owner)
+        if businesses and gross < nec:
+            yield f"Reconcile {owner} gross receipts with all 1099-NEC forms before computing."
+        if any(b.get("car_actual") and b.get("business_miles") for b in businesses):
+            yield "Choose one vehicle method per business before computing."
+    students = set()
+    for row in f.get("f1098t", []):
+        student = row.get("student")
+        if student not in people or student in students or not {"half_time", "graduate"} <= row.keys():
+            yield "Confirm the 1098-T student and boxes 8 and 9. Multiple schools per student need human review."
+        students.add(student)
+    if (pa.get("out_of_state_muni_interest") or any(i.get("box8") for i in f.get("f1099int", []))
+            or any(d.get("box12") for d in f.get("f1099div", []))):
+        yield "A person must reconcile municipal interest with exempt amounts before Schedule SP."
+    interest = f.get("deductions", {}).get("student_loan_interest", 0)
+    if Decimal(str(interest)) != sum(Decimal(str(pa.get("student_loan_interest_" + o, 0))) for o in people):
+        yield "Reconcile student loan interest by borrower before computing."
 
 
 def normalize(facts: dict) -> dict:
@@ -173,7 +219,6 @@ def normalize(facts: dict) -> dict:
             continue
         p.setdefault("blind", False)
         p.setdefault("can_be_claimed", False)
-        p.setdefault("ssn_valid", True)
         p.setdefault("full_time_student", False)
     for d in f.setdefault("dependents", []):
         d.setdefault("months_lived", 12)
@@ -192,16 +237,12 @@ def normalize(facts: dict) -> dict:
         for item in f[key]:
             item.setdefault("owner", "taxpayer")
     for t in f["f1098t"]:
-        t.setdefault("student", "taxpayer")
-        t.setdefault("half_time", True)
-        t.setdefault("graduate", False)
         t.setdefault("aotc_years_claimed", 0)
         t.setdefault("completed_four_years", False)
         t.setdefault("felony_drug", False)
     for key in ("deductions", "payments", "pa", "local"):
         f.setdefault(key, {})
     f["local"].setdefault("municipality", "ERIE CITY")
-    f.setdefault("main_home_us", True)
     return f
 
 
