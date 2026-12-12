@@ -317,8 +317,12 @@ def money_amounts(text: str) -> list[float]:
 
 
 def _amount(seg: str):
+    seg = re.sub(r"\b(?:id|identifier|ein)\s*[:#]?\s*[A-Z0-9-]+\b", "", seg, flags=re.I)
+    seg = re.sub(r"\bfor\s+(?:tax year\s+)?(?:19|20)\d{2}\b|\((?:19|20)\d{2}\)", "", seg, flags=re.I)
     found = money_amounts(seg)
-    return found[-1] if found else None
+    if len(found) != 1 or _BARE_YEAR.search(seg) or re.search(r"[-(]\s*\$?\d", seg):
+        return None
+    return found[0]
 
 
 def read_form(line: str) -> dict:
@@ -337,7 +341,9 @@ def read_form(line: str) -> dict:
         if m:
             facts["employer" if kind == "w2" else "payer"] = m.group(1).strip()
     elif kind == "f1098t":
-        facts["student"] = "spouse" if _SPOUSE.search(title) else "taxpayer"
+        student = re.findall(r"\b(taxpayer|spouse)\b", title, re.I)
+        if len(student) == 1:
+            facts["student"] = student[0].lower()
         if m:
             facts["school"] = m.group(1).strip()
     rest = line
@@ -349,17 +355,19 @@ def read_form(line: str) -> dict:
         given.add(box)
         rest = rest.replace(b.group(0), " ")
         amt = _amount(re.sub(r"\bcode\s+[A-Z]{1,2}\b", "", seg, flags=re.I))
-        checked = bool(re.search(r"\bchecked\b", seg, re.I))
+        checked = bool(re.fullmatch(r"checked", seg, re.I))
         where = f"{label} box {box}" + (f" ({facts.get('employer') or facts.get('payer') or facts.get('school')})" if m else "")
         if kind == "deductions":
             if box == "1" and amt is not None:
                 facts["student_loan_interest" if form == "1098-E" else "mortgage_interest"] = amt
-            elif amt or checked:
-                out["unread"].append(f"{where}: {seg}")
+            elif box == "1" or _MONEY.search(seg) or checked:
+                out["unread"].append(where)
             continue
         if box in BOXES[kind]:
             if amt is not None:
                 facts[BOXES[kind][box]] = amt
+            else:
+                out["unread"].append(where)
             continue
         if kind == "w2" and re.fullmatch(r"12[a-d]?", box):
             code = re.search(r"\bcode\s+([A-Z]{1,2})\b", seg, re.I)
@@ -370,7 +378,7 @@ def read_form(line: str) -> dict:
         elif kind == "w2" and box == "14":
             if re.search(r"\bLST\b|local services", seg, re.I) and amt is not None:
                 facts["lst_withheld"] = amt
-            elif amt or checked:
+            elif _MONEY.search(seg) or checked:
                 out["unread"].append(f"{where}: {seg}")
         elif kind == "w2" and box == "15":
             if not re.fullmatch(r"(state\s+)?PA\b.*", seg, re.I):
@@ -381,9 +389,11 @@ def read_form(line: str) -> dict:
             if re.search(r"statutory", seg, re.I):
                 facts["statutory_employee"] = True
         elif kind == "f1098t" and box in ("8", "9"):
-            if checked:
-                facts["half_time" if box == "8" else "graduate"] = True
-        elif amt or checked:
+            if checked or re.fullmatch(r"not\s+checked|unchecked", seg, re.I):
+                facts["half_time" if box == "8" else "graduate"] = checked
+            else:
+                out["unread"].append(where)
+        elif _MONEY.search(seg) or checked:
             out["unread"].append(f"{where}: {seg}")
     need = KEY_BOX.get(kind, ())
     if kind == "deductions":
@@ -391,8 +401,6 @@ def read_form(line: str) -> dict:
             out["problems"].append(f"{label} box 1 missing")
     elif need and not any(k in facts for k in need):
         out["problems"].append(f"{label} box {need[0][3:]} missing")
-    if kind == "f1098t" and re.search(TRUE_WORDS["graduate"], title, re.I):
-        facts["graduate"] = True  # rule 24: "(me, graduate student)" in the title says what box 9 says
     out["facts"] = facts
     rest = re.sub(r"\s+", " ", rest)
     if kind == "deductions":

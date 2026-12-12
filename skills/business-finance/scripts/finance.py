@@ -27,7 +27,10 @@ def reconcile(row):
 
 
 def catalog():
-    return {t.name: t for t in all_tools(["finance"]) if t.name not in {"budget_save", "budget_load"}}
+    # The stdin batch cannot attest which text came directly from the user.
+    host_only = {"budget_save", "budget_load", "give_compare", "aid_sai_from_taxes"}
+    return {t.name: t for t in all_tools(["finance"])
+            if t.name not in host_only and not t.name.startswith("tax_")}
 
 
 def batch(calls):

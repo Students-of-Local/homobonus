@@ -38,7 +38,7 @@ Upload or paste root `SKILL.md` plus whichever `skills/<domain>/SKILL.md` file m
 
 ## Household and business cash
 
-The finance skill includes the MIT-licensed Erastus personal calculators. Python 3.11 or newer runs all 70 household tools offline. Each batch starts empty. Keep source documents private and pass only the fields needed on stdin. For example, two calls convert biweekly take-home pay into monthly income.
+The finance skill includes the MIT-licensed Erastus personal calculators. Python 3.11 or newer runs the household tools offline. The batch entry point omits all return-intake tools and the two tools that require a populated return. Tax preparation requires a separate host that captures user messages independently of model output. Each batch starts empty. Keep source documents private and pass only the fields needed on stdin. For example, two calls convert biweekly take-home pay into monthly income.
 
 ```sh
 finance=skills/business-finance/scripts/finance.py
