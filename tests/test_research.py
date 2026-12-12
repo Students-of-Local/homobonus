@@ -62,3 +62,19 @@ class Resume(unittest.TestCase):
             (job / ".checking").mkdir()
             self.assertIn("writer", run(1)["next"])
             self.assertEqual(state.read_bytes(), baseline)
+
+    def test_blank_line_and_edited_locator(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "business.csv").write_text(BIZ.replace(HEADER, HEADER + "\n"))
+            (root / "home.csv").write_text(HOME)
+            cmd = [sys.executable, "-B", SCRIPT, root]
+            source = json.loads(subprocess.check_output(cmd + ["--month", "2026-09"]))["sources"]
+            self.assertEqual(source["business.csv"]["rows"]["sales"], [3, "Sales summary 1"])
+            path = root / "reconcile.json"
+            state = json.loads(path.read_bytes())
+            state["accepted"]["business.csv"]["rows"]["sales"][0] = 2
+            path.write_text(json.dumps(state))
+            result = subprocess.run(cmd, capture_output=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("Damaged source metadata", json.loads(result.stdout)["next"])
