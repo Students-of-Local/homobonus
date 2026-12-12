@@ -57,10 +57,13 @@ def snap(size, gross, net, elderly_or_disabled) -> dict:
              f"FNS resource limits: {fns['resources']}, or {fns['resources_60_or_disabled']} with a member 60 or older or disabled. Pennsylvania's rules may differ."]
     if gross <= limit:
         status, msg = "under_limit", MAY
-    elif elderly_or_disabled and net is not None and net <= net_limit:
-        status, msg = "under_limit", MAY + " " + fns["elderly_disabled_rule"] + f" Your net income is at or under {net_limit}."
     elif elderly_or_disabled:
-        status, msg = "review", "Your gross income is over the Pennsylvania guideline, but " + fns["elderly_disabled_rule"][0].lower() + fns["elderly_disabled_rule"][1:] + " Enter monthly net income to compare. The agency decides."
+        if net is None:
+            status, msg = "review", "Enter monthly net income to compare. The agency decides."
+        else:
+            status, msg = ("under_limit", MAY) if net <= net_limit else ("over_limit", OVER)
+        return _program("SNAP (food assistance)", status, net_limit, "monthly net income", net,
+                        fns["src"], fns["at"], _compass(), msg, [*notes, fns["elderly_disabled_rule"]])
     else:
         status, msg = "over_limit", OVER
     return _program("SNAP (food assistance)", status, limit, "monthly gross income", gross, "pa_snap", pa["at"], _compass(), msg, notes)

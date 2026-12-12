@@ -41,7 +41,7 @@ def compare(args: dict, session: dict) -> dict:
         return {"error": "child_birth_year: a year such as 2025"}
     if args.get("child_earned_income") is not None and _money(args, "child_earned_income"):
         return {"error": _money(args, "child_earned_income")}
-    return E.compare(y, args.get("child_earned_income"), args.get("us_citizen"), args.get("has_ssn"), args.get("pa_resident"))
+    return E.compare(y, args.get("child_earned_income"), args.get("us_citizen"), args.get("has_ssn"), args.get("pa_resident"), args.get("setup_year"))
 
 
 def pa_529(args: dict, session: dict) -> dict:
@@ -75,6 +75,7 @@ TOOLS = [
         "annual_rate": num("assumed yearly return, percent"),
     }, college_goal, "erastus-savings", ["cost_today", "years", "inflation", "annual_rate"]),
     Tool("save_compare", "Compare savings accounts for a child, with official facts.", {
+        "setup_year": integer("year the account would be opened"),
         "child_birth_year": integer("child's birth year"), "child_earned_income": num("child's own job income this year"),
         "us_citizen": boolean("child is a U.S. citizen"), "has_ssn": boolean("child has a valid SSN"),
         "pa_resident": boolean("family lives in Pennsylvania"),

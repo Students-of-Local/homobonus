@@ -31,9 +31,7 @@ qualifies for a benefit, and give no advice beyond the math.
    `net_per_hour_worked` and `difference_vs_first`, then the note.
 3. Extra income (side work, a second job, overtime, a raise): ask the extra yearly amount and
    whether it is self-employment (profit after costs) or wages.
-   - If the taxes skill already has their facts this conversation, call `income_side_setaside`
-     with `use_tax_facts` true.
-   - Otherwise ask filing status, age on Dec 31, 2025, current yearly wages, children under 17,
+   - Batches cannot reuse tax facts from a separate session. Ask filing status, age on Dec 31, 2025, current yearly wages, children under 17,
      and (if married filing jointly) spouse age and wages. Then call `income_side_setaside`.
    Report `set_aside_percent` and `set_aside_dollars`, the change for each tax, then every flag.
 4. Benefits and credits: call `income_benefit_pointers` (topic `all` or one topic). Give each

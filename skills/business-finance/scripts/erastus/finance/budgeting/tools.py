@@ -46,7 +46,7 @@ def _as_of(args: dict) -> tuple[date | None, str | None]:
 
 def _taken(b: dict, name: str) -> bool:
     n = name.strip().lower()
-    return any(x["name"].lower() == n for x in b["income"] + b["expenses"])
+    return any(x["name"].lower() == n for x in b["income"] + b["expenses"] + b["goals"])
 
 
 def _item_errors(args: dict, b: dict) -> list[str]:
@@ -143,8 +143,8 @@ def goal_add(args: dict, session: dict) -> dict:
     name = args.get("name")
     if not isinstance(name, str) or not name.strip():
         errors.append("name must be short text, e.g. Car repair")
-    elif any(g["name"].lower() == name.strip().lower() for g in b["goals"]):
-        errors.append(f"goal {name!r} already exists; use goal_progress to add money to it")
+    elif _taken(b, name):
+        errors.append(f"name {name!r} is already used; pick another name")
     if (e := _amount(args.get("target"), "target")):
         errors.append(e)
     saved = args.get("saved", 0) or 0

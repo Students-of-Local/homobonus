@@ -213,8 +213,8 @@ def repayment_disclosure(balances: list[tuple], dmin, pmin, promo_months: int = 
     """Appendix M1 estimates computed as the Appendix M2 sample code does.
 
     balances: [(dollars, apr_percent)], any order; sorted lowest APR first (M1 (b)(4)(ix)).
-    A promotional rate, if any, is the lowest-APR balance's rate; regular_apr replaces it from
-    month promo_months on. pmin is a percent (2 means 2 percent).
+    A promotional rate, if any, is the lowest-APR balance's rate; regular_apr replaces it after
+    all promo_months have elapsed. pmin is a percent (2 means 2 percent).
     """
     with localcontext() as ctx:
         ctx.prec = 34
@@ -242,7 +242,7 @@ def repayment_disclosure(balances: list[tuple], dmin, pmin, promo_months: int = 
         while tbal > 0 and month < MAX_MONTHS:
             month += 1
             pmt = _r2(pmin * tbal)
-            if promo_months and rrate is not None and month >= promo_months:
+            if promo_months and rrate is not None and month > promo_months:
                 per[0] = (rrate / 365) * days
             if pmt < dmin:
                 pmt = dmin
@@ -309,20 +309,27 @@ def transfer(balance, apr, payment, fee_pct, promo_apr, promo_months: int, go_to
     fee = _round_cents(Decimal(b) * D(fee_pct) / 100)
     stay = _payoff(b, p, lambda m: apr)
     move = _payoff(b + fee, p, lambda m: promo_apr if m <= promo_months else go_to_apr)
-    # balance when the promo ends
-    bal = b + fee
-    for m in range(1, promo_months + 1):
-        bal += monthly_interest(bal, promo_apr)
-        bal -= min(p, bal)
-    n = promo_months
-    if n > 0:
-        r = D(promo_apr) / 1200
-        if r == 0:
-            clear = _round_cents(Decimal(b + fee) / n)
-        else:
-            clear = _round_cents(Decimal(b + fee) * r / (1 - (1 + r) ** -n))
-    else:
-        clear = None
+    if not 0 <= promo_months <= MAX_MONTHS:
+        raise ValueError(f"promo_months must be from 0 to {MAX_MONTHS}")
+
+    def remaining(payment):
+        bal = b + fee
+        for _ in range(promo_months):
+            bal = max(0, bal + monthly_interest(bal, promo_apr) - payment)
+            if not bal:
+                break
+        return bal
+
+    bal, clear = remaining(p), None
+    if promo_months:
+        # Find the smallest whole-cent payment that clears the actual rounded schedule.
+        low, clear = 0, b + fee + monthly_interest(b + fee, promo_apr)
+        while low < clear:
+            mid = (low + clear) // 2
+            if remaining(mid):
+                low = mid + 1
+            else:
+                clear = mid
 
     def show(s, fees):
         return {"months": s["months"], "interest": dollars(s["interest"]), "fees": dollars(fees),
@@ -365,7 +372,7 @@ def amortize(principal, apr, months: int | None = None, payment=None) -> dict:
             pay = _round_cents(Decimal(P) / months) if r == 0 else _round_cents(Decimal(P) * r / (1 - (1 + r) ** -months))
     else:
         pay = cents(payment)
-    bal, rows, total_int = P, [], 0
+    bal, rows, total_int, paid = P, [], 0, 0
     while bal > 0 and len(rows) < MAX_MONTHS:
         i = _round_cents(Decimal(bal) * r)
         if len(rows) == 0 and pay <= i:
@@ -375,9 +382,12 @@ def amortize(principal, apr, months: int | None = None, payment=None) -> dict:
             x = bal + i  # the last payment clears the balance
         bal = bal + i - x
         total_int += i
+        paid += x
         rows.append({"n": len(rows) + 1, "payment": dollars(x), "interest": dollars(i), "principal": dollars(x - i), "balance": dollars(bal)})
+    if bal > 0:
+        raise ValueError(f"Unpaid balance after {MAX_MONTHS} payments. Check the payment or term.")
     return {"payment": dollars(pay), "months": len(rows), "total_interest": dollars(total_int),
-            "total_paid": dollars(P + total_int), "rows": rows, "final_payment": rows[-1]["payment"] if rows else "0.00"}
+            "total_paid": dollars(paid), "rows": rows, "final_payment": rows[-1]["payment"] if rows else "0.00"}
 
 
 # ---------- DTI (rule 13) ----------

@@ -34,8 +34,7 @@ anything, and you never say someone qualifies.
       student, whether the parents are married or live together), `family_size`, the state and
       whether anyone in the family got a listed federal benefit.
    2. For each person in `people_to_add`, call `aid_sai_add_person` with the numbers from that
-      tax year's return. If the taxes skill has this person's 2025 return in this conversation
-      and the year is 2027-28, call `aid_sai_from_taxes` instead and read the `label` aloud.
+      tax year's return. Batches cannot import tax facts from another session.
       A joint return goes on the first person only, with `joint_return` true.
    3. Call `aid_sai_add_assets` for `parents` (dependent) and for `student`.
    4. Call `aid_sai_compute`. Report `sai`, `formula`, the Pell `status` and

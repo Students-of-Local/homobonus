@@ -1,6 +1,5 @@
 """Offline checks for the shared household and business entry point."""
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -14,12 +13,16 @@ PAY = {"tool": "budget_add_income", "args": {"name": "Job", "amount": 900, "freq
 SUMMARY = {"tool": "budget_summary", "args": {}}
 
 
+def call(tool, **args):
+    return dict(tool=tool, args=args)
+
+
 class TestFinance(unittest.TestCase):
     def run_cli(self, *args, data=None, rc=0):
         with tempfile.TemporaryDirectory() as tmp:
-            p = subprocess.run([sys.executable, "-B", SCRIPT, *args], cwd=tmp, text=True,
+            p = subprocess.run([sys.executable, "-BES", SCRIPT, *args], cwd=tmp, text=True,
                                capture_output=True, input=data if isinstance(data, str) else json.dumps(data),
-                               env=dict(os.environ, ERASTUS_HOME=tmp))
+                               env={"HOME": tmp, "ERASTUS_HOME": tmp})
             self.assertEqual(p.returncode, rc, p.stdout + p.stderr)
             self.assertEqual(list(Path(tmp).iterdir()), [])
             out = json.loads(p.stdout)
@@ -46,8 +49,6 @@ class TestFinance(unittest.TestCase):
     def test_batch_is_ephemeral(self):
         self.assertEqual(self.run_cli("batch", data=[PAY, SUMMARY])[1]["income"], "1950.00")
         self.assertEqual(self.run_cli("batch", data=[SUMMARY])[0]["income"], "0.00")
-        for tool in ["budget_save", "budget_load", "tax_start", "tax_compute", "give_compare", "unknown"]:
-            self.run_cli("batch", data=[dict(tool=tool, args={"name": "home"})], rc=2)
         for args in [{"unknown": 1}, dict(PAY["args"], amount=True), dict(PAY["args"], amount=float("inf"))]:
             self.run_cli("batch", data=[PAY, dict(PAY, args=args)], rc=2)
         error = self.run_cli("batch", data=[PAY, dict(SUMMARY, args={"unknown": 1})], rc=2)
@@ -56,8 +57,75 @@ class TestFinance(unittest.TestCase):
     def test_tools_and_business(self):
         tools = self.run_cli("tools")
         self.assertFalse(any(t.startswith("tax_") for t in tools))
-        self.assertNotIn("aid_sai_from_taxes", tools)
+        for entry in (call("budget_save", name="home"), call("budget_load", name="home"),
+                      call("give_compare"), call("aid_sai_from_taxes", role="student"),
+                      call("tax_start", filing_status="single", taxpayer_dob="2000-01-01"),
+                      call("tax_compute"), call("unknown")):
+            self.assertNotIn(entry["tool"], tools)
+            self.run_cli("schema", entry["tool"], rc=2)
+            self.assertIn("listed tool", self.run_cli("batch", data=[entry], rc=2)["error"])
         for prefix in ("aid", "budget", "debt", "give", "income", "save"):
             self.assertTrue(any(t.startswith(prefix + "_") for t in tools))
         self.assertIn("amount", self.run_cli("schema", "budget_add_income")["parameters"]["required"])
-        self.assertTrue(self.run_cli("business", "margin", "--price", "120", "--cost", "45", "--json"))
+        self.assertEqual(self.run_cli("business", "margin", "--price", "120", "--cost", "45", "--json")["gross_margin_pct"], 62.5)
+        income, giving = self.run_cli("batch", data=[call("income_hourly_to_yearly", hourly_rate=10, hours_per_week=40),
+                                                     call("give_list")])
+        self.assertEqual((income["annual"], giving["count"]), ("20800.00", 0))
+
+    def test_sai_contributors(self):
+        for dep, lead in [(True, "parent"), (False, "student")]:
+            start = [call("aid_sai_start", dependent=dep, married=True, family_size=2 + dep, award_year="2027-28")]
+            if dep:
+                start.append(call("aid_sai_add_person", role="student", filed_taxes=False))
+            separate = call("aid_sai_add_person", role=lead, filed_taxes=True, filing_status="mfs", agi=12000)
+            joint = call("aid_sai_add_person", role=lead, filed_taxes=True, filing_status="mfj", joint_return=True, agi=12000)
+            spouse = call("aid_sai_add_person", role=lead + "_spouse", filed_taxes=False)
+            compute = call("aid_sai_compute")
+            for bad in ([separate, compute], [joint, spouse], [spouse, joint]):
+                with self.subTest(dep=dep, calls=bad):
+                    self.assertIn("spouse", self.run_cli("batch", data=start + bad, rc=2)["error"])
+            for good in ([joint], [separate, spouse], [spouse, separate]):
+                self.assertIn("sai", self.run_cli("batch", data=start + good + [compute])[-1])
+
+    def test_promotion_and_amortization_boundaries(self):
+        # $20 in month one, then $10.20 in month two at the regular rate.
+        promo = call("card_disclosure", balance=30, apr=24, promo_apr=0, promo_months=1)
+        result = self.run_cli("batch", data=[promo])[0]
+        self.assertEqual((result["first_interest"], result["total_cost"]), ("0.00", "30.20"))
+        loan = dict(apr=0, payment=1)
+        schedule = self.run_cli("batch", data=[call("debt_amortize", principal=600, **loan)])[0]
+        self.assertEqual((schedule["months"], schedule["total_paid"], schedule["last_row"]["balance"]), (600, "600.00", "0.00"))
+        self.assertIn("600", self.run_cli("batch", data=[call("debt_amortize", principal=601, **loan)], rc=2)["error"])
+
+    def test_promo_payment_replays_to_zero(self):
+        for rate in (0, 12):
+            args = dict(balance=100, current_apr=18, monthly_payment=10, fee_percent=0, promo_apr=rate, promo_months=3, go_to_apr=24)
+            payment = self.run_cli("batch", data=[call("card_compare_offer", **args)])[0]["payment_to_clear_by_promo_end"]
+            args["monthly_payment"] = float(payment)
+            replay = self.run_cli("batch", data=[call("card_compare_offer", **args)])[0]
+            self.assertEqual(replay["balance_when_promo_ends"], "0.00")
+
+    def test_snap_net_basis(self):
+        args = dict(household_size=1, age_60_plus=True, monthly_gross=2661)
+        calls = [call("aid_benefit_screen", **args)] + [call("aid_benefit_screen", monthly_net=n, **args) for n in (1330, 1331)]
+        results = [r["programs"][0] for r in self.run_cli("batch", data=calls)]
+        self.assertEqual([r["status"] for r in results], ["review", "under_limit", "over_limit"])
+        for r, net in zip(results[1:], (1330, 1331)):
+            self.assertEqual((r["limit_basis"], r["your_amount"], r["limit"]), ("monthly net income", net, 1330))
+
+    def test_setup_age(self):
+        calls = [call("save_compare", has_ssn=True, setup_year=2026, child_birth_year=y) for y in (2009, 2008)]
+        calls.extend([call("save_compare", has_ssn=True), call("save_compare", setup_year=2026, child_birth_year=2009)])
+        self.assertEqual([next(a["fits"] for a in r["accounts"] if a["account"] == "Trump account")
+                          for r in self.run_cli("batch", data=calls)], [True, False, "ask", "ask"])
+
+    def test_budget_names_and_list_snapshots(self):
+        goal = call("goal_add", name="Car", target=200, target_date="2027-02-01", as_of="2027-01-01")
+        expense = call("budget_add_expense", name="car", amount=10, category="needs", frequency="monthly")
+        for pair in ([goal, expense], [expense, goal]):
+            self.run_cli("batch", data=pair, rc=2)
+        remove = call("budget_remove_item", name="CAR")
+        self.assertEqual(self.run_cli("batch", data=[goal, remove, expense])[1]["from"], "goals")
+        debt = call("debt_add", name="Car", kind="auto", balance=200, apr=5, min_payment=10)
+        history = self.run_cli("batch", data=[debt, call("debt_list"), call("debt_remove", name="Car"), call("debt_list")])
+        self.assertEqual([len(history[i]["debts"]) for i in (1, 3)], [1, 0])

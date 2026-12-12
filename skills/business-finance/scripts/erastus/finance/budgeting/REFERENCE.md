@@ -53,7 +53,7 @@ You plan and explain. You never move money, pay a bill or sign in anywhere, and 
     `start_balance`. Report `works`, the `lowest` balance and its date, `first_short` and
     `cushion_needed`. If `assumed` lists any item, say those dates were assumed (bills first, pay
     last) and ask for the real dates.
-11. Offer to save with `budget_save` (name like `home`). Load it next time with `budget_load`.
+11. Batches are temporary. To resume, rerun the redacted calls in order. Saving and loading require a separate host.
 
 ## Sources
 

@@ -117,7 +117,7 @@ def _fits(value) -> bool | str:
     return "ask" if value is None else bool(value)
 
 
-def compare(child_birth_year=None, child_earned_income=None, us_citizen=None, has_ssn=None, pa_resident=None) -> dict:
+def compare(child_birth_year=None, child_earned_income=None, us_citizen=None, has_ssn=None, pa_resident=None, setup_year=None) -> dict:
     """SPEC rules 11 to 13."""
     d = data()
     a, cov, cus, roth, tr = d["a529"], d["coverdell"], d["custodial"], d["roth"], d["trump"]
@@ -166,7 +166,12 @@ def compare(child_birth_year=None, child_earned_income=None, us_citizen=None, ha
         pilot = "ask"
     else:
         pilot = tr["pilot_born_from"] <= child_birth_year <= tr["pilot_born_to"] and bool(us_citizen) and bool(has_ssn)
-    accounts.append({"account": "Trump account", "fits": _fits(has_ssn),
+    fits = "ask"
+    if has_ssn is False:
+        fits = False
+    elif child_birth_year is not None and setup_year is not None:
+        fits = 0 <= setup_year - child_birth_year < 18 and _fits(has_ssn)
+    accounts.append({"account": "Trump account", "fits": fits,
                      "why": "Needs a valid SSN and the child under 18 at the end of the year it is set up.",
                      "pilot_1000_fits": pilot,
                      "facts": [{"fact": (f"One-time ${tr['pilot']:,} federal contribution for U.S. citizen children born {tr['pilot_born_from']} through {tr['pilot_born_to']} "
@@ -211,4 +216,4 @@ def pa_529(contributions: list[dict], income: dict | None = None) -> dict:
             "tax_add_529_calls": [{"owner": o, "beneficiary": b, "amount": float(amt),
                                    "text": f"{'My spouse' if o == 'spouse' else 'I'} contributed {D(amt):,.2f} to {b}'s PA 529 account in 2025."}
                                   for (o, b), amt in sums.items()],
-            "next": "Call tax_add_529 once for each item in tax_add_529_calls (one per owner and child, amounts combined) so the PA-40 return carries them."}
+            "next": "Review the totals by owner and child with a preparer. Batches cannot update a return."}

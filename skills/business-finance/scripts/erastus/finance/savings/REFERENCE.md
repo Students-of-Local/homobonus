@@ -28,10 +28,9 @@ whole profile, which only a licensed adviser can judge).
 2. For a general goal, call `save_future_value`. Show both scenarios.
 3. For college, ask the cost today, years until college and an inflation rate, then call
    `save_college_goal`. Report the monthly amount at their rate and at 0%.
-4. For kids' accounts, ask the child's birth year, whether the child is a U.S. citizen with a
+4. For kids' accounts, ask the setup year, the child's birth year, whether the child is a U.S. citizen with a
    Social Security number, whether the child has job income, and whether they live in
    Pennsylvania. Call `save_compare` and walk through each account's facts and `fits`.
 5. For 529 money put in during 2025 by a Pennsylvania family, call `save_pa_529_deduction`
-   with each contribution. Then call `tax_add_529` once for each item in
-   `tax_add_529_calls` so the tax return carries the deduction.
+   with each contribution. Give the totals to the preparer for review. Batches cannot update a return.
 6. Close with the `no_advice` line.

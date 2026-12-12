@@ -4,8 +4,6 @@ import re
 import sys
 from decimal import Decimal
 
-from erastus.core.registry import all_tools
-
 FIELDS = ("sales", "business_costs", "draw_paid", "outside_income", "home_costs", "draw_received")
 
 
@@ -27,6 +25,7 @@ def reconcile(row):
 
 
 def catalog():
+    from erastus.core.registry import all_tools
     # The stdin batch cannot attest which text came directly from the user.
     host_only = {"budget_save", "budget_load", "give_compare", "aid_sai_from_taxes"}
     return {t.name: t for t in all_tools(["finance"])
@@ -36,6 +35,7 @@ def catalog():
 def batch(calls):
     if not isinstance(calls, list) or not calls:
         raise ValueError("Supply a nonempty JSON array of tool calls")
+    from copy import deepcopy
     tools, session, results = catalog(), {}, []
     for i, call in enumerate(calls, 1):
         if (not isinstance(call, dict) or call.keys() != {"tool", "args"}
@@ -56,7 +56,7 @@ def batch(calls):
                 raise ValueError(result["error"])
         except (ArithmeticError, ValueError, TypeError, AttributeError, KeyError, IndexError) as error:
             raise ValueError(f"Call {i}: {error}") from error
-        results.append(result)
+        results.append(deepcopy(result))
     return results
 
 
