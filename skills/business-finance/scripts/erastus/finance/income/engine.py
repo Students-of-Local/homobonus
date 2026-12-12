@@ -13,6 +13,7 @@ from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 from functools import lru_cache
 from pathlib import Path
 
+from erastus.finance import tax_error
 from erastus.core.money import D, whole
 from erastus.finance.budgeting.engine import cents, money
 from erastus.finance.taxes.engine import compute
@@ -128,8 +129,8 @@ def setaside(base: dict, extra, kind: str = "self_employment") -> dict:
                                           **{b: extra_d for b in ("box1", "box3", "box5", "box16", "box18")}})
     r0, r1 = compute(copy.deepcopy(base)), compute(more)
     for r in (r0, r1):
-        if r["outcome"] == "invalid":
-            return {"error": "; ".join(r["errors"])}
+        if error := tax_error(r):
+            return {"error": error}
     t0, t1 = _totals(r0["lines"]), _totals(r1["lines"])
     ch = {k: t1[k] - t0[k] for k in t0}
     fica = 0

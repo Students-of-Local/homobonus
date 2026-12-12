@@ -129,3 +129,45 @@ class TestFinance(unittest.TestCase):
         debt = call("debt_add", name="Car", kind="auto", balance=200, apr=5, min_payment=10)
         history = self.run_cli("batch", data=[debt, call("debt_list"), call("debt_remove", name="Car"), call("debt_list")])
         self.assertEqual([len(history[i]["debts"]) for i in (1, 3)], [1, 0])
+
+    def test_term_limits_before_schedule_creation(self):
+        apr = dict(amount_financed=1000, payment=100, frequency="monthly",
+                   loan_date="2025-01-01", first_payment_date="2025-02-01")
+        offer = dict(balance=100, current_apr=18, monthly_payment=10, fee_percent=0, promo_apr=0, go_to_apr=24)
+        for term in (-1, 601):
+            for entry in [call("debt_loan_apr", number_of_payments=term, **apr),
+                          call("card_compare_offer", promo_months=term, **offer),
+                          call("card_disclosure", balance=100, apr=24, promo_apr=0, promo_months=term)]:
+                with self.subTest(entry=entry):
+                    self.assertIn("600", self.run_cli("batch", data=[entry], rc=2)["error"])
+        self.assertIn("apr", self.run_cli("batch", data=[call("debt_loan_apr", number_of_payments=12, **apr)])[0])
+
+    def test_nested_schema(self):
+        gift = dict(donee="Child", amount=95000, kind="qtp_529", elect_5yr=False)
+        self.run_cli("batch", data=[call("gift_check", gifts=[gift])])
+        for malformed in (dict(gift, elect_5yr="false"), dict(gift, kind="other"), dict(gift, amount=True),
+                          dict(gift, typo=True), {"amount": 10}, 10):
+            with self.subTest(item=malformed):
+                error = self.run_cli("batch", data=[call("gift_check", gifts=[gift, malformed])], rc=2)
+                self.assertIn("gifts[1]", error["error"])
+
+    def test_both_paths_must_have_prepared_returns(self):
+        from unittest.mock import patch
+        sys.path.insert(0, str(SCRIPT.parent))
+        self.addCleanup(sys.path.pop, 0)
+        from erastus.finance.giving import engine as giving
+        from erastus.finance.income import engine as income
+        good = dict(outcome="prepared", lines={"f1040.11b": 10000}, flags=[])
+        for outcome in ("refused", "needs_human", "invalid"):
+            bad = (dict(outcome=outcome, errors=["Verify the input"]) if outcome == "invalid" else
+                   dict(outcome=outcome, lines={}, flags=[dict(level="refuse", code="unknown", message="Verify the input", cite="")]))
+            for path, run in [("erastus.finance.taxes.engine.compute", lambda: giving.compare({}, [])),
+                              ("erastus.finance.income.engine.compute", lambda: income.setaside({}, 100, "wages"))]:
+                for i in (0, 1):
+                    with self.subTest(path=path, outcome=outcome, index=i):
+                        results = [good, good]
+                        results[i] = bad
+                        with patch(path, side_effect=results):
+                            result = run()
+                        self.assertEqual(set(result), {"error"})
+                        self.assertIn("Verify the input", result["error"])

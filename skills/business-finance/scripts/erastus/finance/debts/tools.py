@@ -147,6 +147,8 @@ def card_disc(args: dict, session: dict) -> dict:
     if floor is None:
         floor = 20
     promo = args.get("promo_months") or 0
+    if not 0 <= promo <= E.MAX_MONTHS:
+        return {"error": f"promo_months must be from 0 to {E.MAX_MONTHS}"}
     if promo and args.get("promo_apr") is None:
         return {"error": "promo_months needs promo_apr"}
     if promo:
@@ -172,8 +174,8 @@ def card_bt(args: dict, session: dict) -> dict:
 @_guard
 def loan_apr(args: dict, session: dict) -> dict:
     n = int(args["number_of_payments"])
-    if n < 1:
-        return {"error": "number_of_payments must be 1 or more"}
+    if not 1 <= n <= E.MAX_MONTHS:
+        return {"error": f"number_of_payments must be from 1 to {E.MAX_MONTHS}"}
     freq = args["frequency"]
     _num(args, "amount_financed"); _num(args, "payment"); _num(args, "first_payment"); _num(args, "final_payment")
     ld, fd = _date(args, "loan_date"), _date(args, "first_payment_date")

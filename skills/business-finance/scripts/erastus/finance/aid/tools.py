@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import date
 
+from erastus.finance import tax_error
 from erastus.core.registry import Tool, array, boolean, integer, num, text
 
 from . import benefits as B
@@ -164,8 +165,8 @@ def from_taxes(args: dict, session: dict) -> dict:
         return {"error": "no tax facts in this session; enter them with the taxes skill first, or use aid_sai_add_person"}
     from erastus.finance.taxes.engine import compute
     result = compute(facts)
-    if result.get("outcome") in ("invalid", "refused"):
-        return {"error": f"the tax return could not be prepared ({result.get('outcome')}); fix it in the taxes skill or enter numbers with aid_sai_add_person"}
+    if error := tax_error(result):
+        return {"error": error}
     mapped = S.from_tax_result(result, facts)
     person = mapped["person"]
     person["joint_return"] = person["filing_status"] == "mfj" and role in ("parent", "student")

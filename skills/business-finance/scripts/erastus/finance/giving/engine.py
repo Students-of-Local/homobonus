@@ -13,6 +13,7 @@ from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 
+from erastus.finance import tax_error
 from erastus.core.money import D, whole
 
 KINDS = ("cash", "noncash")
@@ -281,8 +282,8 @@ def compare(facts: dict, donations: list[dict]) -> dict:
     if not ded:
         base.pop("deductions")
     a = compute(copy.deepcopy(base))
-    if a["outcome"] == "invalid":
-        return {"error": "The tax facts are not valid: " + "; ".join(a["errors"])}
+    if error := tax_error(a):
+        return {"error": error}
     agi = a["lines"].get("f1040.11b", 0)
     amounts = buckets(donations, 2025)
     lim = agi_limits(agi, amounts)
@@ -291,6 +292,8 @@ def compare(facts: dict, donations: list[dict]) -> dict:
     d2 = with_gifts.setdefault("deductions", {})
     d2.update({"charity_cash": cash, "charity_noncash": noncash, "force_itemize": True})
     b = compute(with_gifts)
+    if error := tax_error(b):
+        return {"error": error}
     net_a, net_b = _net(a), _net(b)
     path = lambda o, net: {"deduction_f1040_12e": o["lines"].get("f1040.12e"), "total_tax_f1040_24": o["lines"].get("f1040.24"),
                            "net_federal": net, "outcome": o["outcome"]}

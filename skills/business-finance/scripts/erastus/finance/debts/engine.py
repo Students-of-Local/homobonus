@@ -228,7 +228,8 @@ def repayment_disclosure(balances: list[tuple], dmin, pmin, promo_months: int = 
         # 36-month payment, M1 (d) and M2
         x1a = per[0]
         if promo_months and rrate is not None:
-            x1a = (Decimal(promo_months) / 36) * per[0] + (1 - Decimal(promo_months) / 36) * (rrate / 365) * days
+            promo_share = Decimal(min(promo_months, 36)) / 36
+            x1a = promo_share * per[0] + (1 - promo_share) * (rrate / 365) * days
         weighted = (cbal[0] * x1a + sum(c * p for c, p in zip(cbal[1:], per[1:]))) / tbal
         if weighted == 0:
             pmt36 = _r2(tbal / 36)
@@ -305,12 +306,12 @@ def _payoff(bal: int, payment: int, rate_for_month) -> dict:
 
 
 def transfer(balance, apr, payment, fee_pct, promo_apr, promo_months: int, go_to_apr) -> dict:
+    if not 0 <= promo_months <= MAX_MONTHS:
+        raise ValueError(f"promo_months must be from 0 to {MAX_MONTHS}")
     b, p = cents(balance), cents(payment)
     fee = _round_cents(Decimal(b) * D(fee_pct) / 100)
     stay = _payoff(b, p, lambda m: apr)
     move = _payoff(b + fee, p, lambda m: promo_apr if m <= promo_months else go_to_apr)
-    if not 0 <= promo_months <= MAX_MONTHS:
-        raise ValueError(f"promo_months must be from 0 to {MAX_MONTHS}")
 
     def remaining(payment):
         bal = b + fee
