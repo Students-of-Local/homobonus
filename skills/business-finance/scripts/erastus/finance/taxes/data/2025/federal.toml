@@ -1,0 +1,220 @@
+# Federal figures for tax year 2025.
+# Each table names its source (a key under [sources]) and where in it the figure is printed.
+# Sources are the final 2025 IRS forms and instructions (irs-prior editions), which include the
+# changes Public Law 119-21 (July 4, 2025) made for 2025. Rates are strings, read as Decimal.
+
+[meta]
+year = 2025
+read_on = "2026-11-27"
+
+[sources.f1040]
+title = "Form 1040 (2025)"
+url = "https://www.irs.gov/pub/irs-prior/f1040--2025.pdf"
+[sources.i1040]
+title = "2025 Instructions for Form 1040 (includes the Tax Table, Tax Computation Worksheet and EIC Table)"
+url = "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf"
+[sources.s1]
+title = "Schedule 1 (Form 1040) 2025"
+url = "https://www.irs.gov/pub/irs-prior/f1040s1--2025.pdf"
+[sources.s1a]
+title = "Schedule 1-A (Form 1040) 2025, Additional Deductions"
+url = "https://www.irs.gov/pub/irs-prior/f1040s1a--2025.pdf"
+[sources.s2]
+title = "Schedule 2 (Form 1040) 2025"
+url = "https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf"
+[sources.s3]
+title = "Schedule 3 (Form 1040) 2025"
+url = "https://www.irs.gov/pub/irs-prior/f1040s3--2025.pdf"
+[sources.sa]
+title = "Schedule A (Form 1040) 2025"
+url = "https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf"
+[sources.isa]
+title = "2025 Instructions for Schedule A"
+url = "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf"
+[sources.sb]
+title = "Schedule B (Form 1040) 2025"
+url = "https://www.irs.gov/pub/irs-prior/f1040sb--2025.pdf"
+[sources.isb]
+title = "2025 Instructions for Schedule B"
+url = "https://www.irs.gov/pub/irs-prior/i1040sb--2025.pdf"
+[sources.sc]
+title = "Schedule C (Form 1040) 2025"
+url = "https://www.irs.gov/pub/irs-prior/f1040sc--2025.pdf"
+[sources.isc]
+title = "2025 Instructions for Schedule C"
+url = "https://www.irs.gov/pub/irs-prior/i1040sc--2025.pdf"
+[sources.sse]
+title = "Schedule SE (Form 1040) 2025"
+url = "https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf"
+[sources.s8812]
+title = "Schedule 8812 (Form 1040) 2025"
+url = "https://www.irs.gov/pub/irs-prior/f1040s8--2025.pdf"
+[sources.i8812]
+title = "2025 Instructions for Schedule 8812"
+url = "https://www.irs.gov/pub/irs-prior/i1040s8--2025.pdf"
+[sources.f8863]
+title = "Form 8863 (2025), Education Credits"
+url = "https://www.irs.gov/pub/irs-prior/f8863--2025.pdf"
+[sources.i8863]
+title = "2025 Instructions for Form 8863"
+url = "https://www.irs.gov/pub/irs-prior/i8863--2025.pdf"
+[sources.f8995]
+title = "Form 8995 (2025), Qualified Business Income Deduction Simplified Computation"
+url = "https://www.irs.gov/pub/irs-prior/f8995--2025.pdf"
+[sources.p596]
+title = "Publication 596 (2025), Earned Income Credit"
+url = "https://www.irs.gov/pub/irs-prior/p596--2025.pdf"
+[sources.p970]
+title = "Publication 970 (2025), Tax Benefits for Education"
+url = "https://www.irs.gov/pub/irs-prior/p970--2025.pdf"
+[sources.f1098t]
+title = "Form 1098-T and instructions (2025)"
+url = "https://www.irs.gov/pub/irs-prior/f1098t--2025.pdf"
+[sources.iw2w3]
+title = "2025 General Instructions for Forms W-2 and W-3"
+url = "https://www.irs.gov/pub/irs-pdf/iw2w3.pdf"
+[sources.p4491]
+title = "Publication 4491 VITA/TCE Training Guide (Rev. 10-2025, 2025 returns)"
+url = "https://www.irs.gov/pub/irs-access/p4491_accessible.pdf"
+
+# ---------------------------------------------------------------------------
+
+[standard_deduction]
+amount = { single = 15750, mfj = 31500, mfs = 15750, hoh = 23625, qss = 31500 }
+# Added once per box checked on line 12d (born before Jan 2, 1961; blind), per person.
+additional = { single = 2000, hoh = 2000, mfj = 1600, mfs = 1600, qss = 1600 }
+born_before = "1961-01-02"
+dependent_floor = 1350
+dependent_earned_add = 450
+src = "i1040"
+at = "Line 12e: standard deduction by filing status; Standard Deduction Chart for People Who Were Born Before January 2, 1961, or Were Blind; Standard Deduction Worksheet for Dependents ($1,350, or earned income plus $450)"
+
+[brackets]
+# [upper bound of the bracket (0 = no limit), rate]
+single = [[11925, "0.10"], [48475, "0.12"], [103350, "0.22"], [197300, "0.24"], [250525, "0.32"], [626350, "0.35"], [0, "0.37"]]
+mfj = [[23850, "0.10"], [96950, "0.12"], [206700, "0.22"], [394600, "0.24"], [501050, "0.32"], [751600, "0.35"], [0, "0.37"]]
+qss = [[23850, "0.10"], [96950, "0.12"], [206700, "0.22"], [394600, "0.24"], [501050, "0.32"], [751600, "0.35"], [0, "0.37"]]
+mfs = [[11925, "0.10"], [48475, "0.12"], [103350, "0.22"], [197300, "0.24"], [250525, "0.32"], [375800, "0.35"], [0, "0.37"]]
+hoh = [[17000, "0.10"], [64850, "0.12"], [103350, "0.22"], [197300, "0.24"], [250500, "0.32"], [626350, "0.35"], [0, "0.37"]]
+src = "i1040"
+at = "2025 Tax Computation Worksheet, Sections A-D (the multiplication and subtraction amounts imply these bracket edges); the Tax Table rows are verified line by line in tests/test_tables.py"
+
+[tax_table]
+limit = 100000
+src = "i1040"
+at = "Line 16: use the Tax Table if taxable income is less than $100,000; 2025 Tax Table rows are $5 to $25 wide below $3,000 and $50 wide from $3,000; tax is figured on the row midpoint"
+
+[qdcg]
+zero_rate_top = { single = 48350, mfs = 48350, mfj = 96700, qss = 96700, hoh = 64750 }
+fifteen_rate_top = { single = 533400, mfs = 300000, mfj = 600050, qss = 600050, hoh = 566700 }
+src = "i1040"
+at = "Qualified Dividends and Capital Gain Tax Worksheet, Line 16, lines 6 and 13"
+
+[self_employment]
+net_earnings_factor = "0.9235"
+minimum_net_earnings = 400
+ss_wage_base = 176100
+ss_rate = "0.124"
+medicare_rate = "0.029"
+deduction_rate = "0.50"
+src = "sse"
+at = "Schedule SE lines 4a (92.35%), 4c ($400), 7 ($176,100), 10 (12.4%), 11 (2.9%), 13 (50%)"
+
+[schedule_c]
+mileage_rate = "0.70"
+meals_rate = "0.50"
+src = "isc"
+at = "Line 9, standard mileage rate 70 cents a mile; Line 24b, 50% of business meals"
+
+[qbi]
+rate = "0.20"
+threshold = { single = 197300, mfs = 197300, hoh = 197300, qss = 197300, mfj = 394600 }
+src = "f8995"
+at = "Form 8995 heading (taxable income before QBI deduction at or below $197,300 / $394,600 MFJ), lines 5 and 14 (20%)"
+
+[senior_deduction]
+amount = 6000
+magi_threshold = { single = 75000, hoh = 75000, qss = 75000, mfj = 150000 }
+rate = "0.06"
+src = "s1a"
+at = "Schedule 1-A Part V, Enhanced Deduction for Seniors, lines 30-37 ($6,000 each; 6% of MAGI over $75,000 / $150,000 MFJ; not allowed MFS)"
+
+[schedule_b]
+threshold = 1500
+src = "isb"
+at = "Who Must File: over $1,500 of taxable interest or ordinary dividends"
+
+[schedule_a]
+medical_floor = "0.075"
+salt_cap = { single = 40000, mfj = 40000, hoh = 40000, qss = 40000, mfs = 20000 }
+salt_phase_start = { single = 500000, mfj = 500000, hoh = 500000, qss = 500000, mfs = 250000 }
+salt_phase_rate = "0.30"
+salt_floor = { single = 10000, mfj = 10000, hoh = 10000, qss = 10000, mfs = 5000 }
+src = "sa"
+at = "Schedule A line 4 (7.5% of line 11), line 5e ($40,000 / $20,000 MFS, reduced when 1040 line 11b exceeds $500,000 / $250,000); i1040sca Line 5e worksheet lines 5-9 (30%, not below $10,000 / $5,000)"
+
+[adjustments]
+educator_max_each = 300
+student_loan_max = 2500
+student_loan_phase_start = { single = 85000, hoh = 85000, qss = 85000, mfj = 170000 }
+student_loan_phase_range = { single = 15000, hoh = 15000, qss = 15000, mfj = 30000 }
+src = "i1040"
+at = "Schedule 1 Line 11 educator expenses ($300 each); Schedule 1 Line 21 Student Loan Interest Deduction Worksheet lines 1 ($2,500), 5 ($85,000 / $170,000 MFJ) and 6 ($15,000 / $30,000); not allowed MFS"
+
+[ctc]
+per_child = 2200
+per_other = 500
+phase_start = { single = 200000, mfs = 200000, hoh = 200000, qss = 200000, mfj = 400000 }
+phase_rate = "0.05"
+actc_per_child = 1700
+actc_floor = 2500
+actc_rate = "0.15"
+child_age_under = 17
+src = "s8812"
+at = "Schedule 8812 lines 5 ($2,200), 7 ($500), 9 ($400,000 / $200,000), 11 (5%), 16b ($1,700), 18b-20 ($2,500, 15%); i1040 line 19: qualifying child under age 17 at the end of 2025 with SSN"
+
+[education]
+aotc_first = 2000
+aotc_second = 2000
+aotc_second_rate = "0.25"
+aotc_refundable_rate = "0.40"
+llc_max_expenses = 10000
+llc_rate = "0.20"
+phase_top = { single = 90000, hoh = 90000, qss = 90000, mfj = 180000 }
+phase_range = { single = 10000, hoh = 10000, qss = 10000, mfj = 20000 }
+aotc_max_years = 4
+src = "f8863"
+at = "Form 8863 Part I lines 2-7 ($180,000 / $90,000; $20,000 / $10,000; 40%), Part II line 10-12 ($10,000, 20%), Part III line 27-30 ($2,000 + 25% of next $2,000); not allowed MFS (i8863 Who Can Claim)"
+
+[eic]
+# Index = number of qualifying children (0, 1, 2, 3 or more).
+rate_in = ["0.0765", "0.34", "0.40", "0.45"]
+earned_cap = [8490, 12730, 17880, 17880]
+max_credit = [649, 4328, 7152, 8046]
+phase_start = [10620, 23350, 23350, 23350]
+phase_start_mfj = [17730, 30470, 30470, 30470]
+rate_out = ["0.0765", "0.1598", "0.2106", "0.2106"]
+investment_income_limit = 11950
+no_child_age_min = 25
+no_child_age_max = 64
+child_age_under = 19
+student_age_under = 24
+src = "p596"
+at = "2025 EIC Table and Rules 1-15; i1040 Lines 27a-27c Step 2 (investment income over $11,950) and Step 4 (age 25 to 64); every printed table cell is reproduced in tests/test_tables.py"
+
+[excess_ss]
+max_withheld = "10918.20"
+src = "s3"
+at = "Schedule 3 line 11; i1040 Schedule 3 line 11 (more than one employer, credit for amount over $10,918.20)"
+
+[screens]
+niit = { single = 200000, hoh = 200000, mfj = 250000, qss = 250000, mfs = 125000 }
+addl_medicare = { single = 200000, hoh = 200000, mfj = 250000, qss = 250000, mfs = 125000 }
+amt_exemption = { single = 88100, hoh = 88100, mfj = 137000, qss = 137000, mfs = 68500 }
+src = "i1040"
+at = "Schedule 2 lines 11-12 (Forms 8959 and 8960 thresholds); Form 6251 line 5 exemption amounts; Line 16 'Who must file Form 6251' worksheet"
+
+[w2_medicare]
+rate = "0.0145"
+src = "iw2w3"
+at = "Additional Medicare Tax: in addition to withholding Medicare tax at 1.45%, an employer withholds 0.9% Additional Medicare Tax on wages over $200,000; i1040 Line 25c: include the Form 8959 line 24 amount"

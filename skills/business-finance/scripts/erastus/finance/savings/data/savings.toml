@@ -1,0 +1,86 @@
+# Official facts about accounts for kids (tax year 2025 unless labeled). Each table names its
+# source and where the fact is printed (printed page numbers). Read on 2026-11-27.
+
+[meta]
+read_on = "2026-11-27"
+
+[sources.p970]
+title = "Publication 970 (2025), Tax Benefits for Education"
+url = "https://www.irs.gov/pub/irs-prior/p970--2025.pdf"
+[sources.p590a]
+title = "Publication 590-A (2025), Contributions to Individual Retirement Arrangements (IRAs)"
+url = "https://www.irs.gov/pub/irs-prior/p590a--2025.pdf"
+[sources.i8615]
+title = "2025 Instructions for Form 8615, Tax for Certain Children Who Have Unearned Income"
+url = "https://www.irs.gov/pub/irs-prior/i8615--2025.pdf"
+[sources.i709]
+title = "2025 Instructions for Form 709"
+url = "https://www.irs.gov/pub/irs-prior/i709--2025.pdf"
+[sources.irc529]
+title = "26 U.S.C. 529 (subsection (c)(3)(E) added by SECURE 2.0 Act section 126, Pub. L. 117-328)"
+url = "https://www.law.cornell.edu/uscode/text/26/529"
+[sources.irc530a]
+title = "26 U.S.C. 530A, Trump accounts (Pub. L. 119-21)"
+url = "https://www.law.cornell.edu/uscode/text/26/530A"
+[sources.trump]
+title = "IRS, Trump Accounts"
+url = "https://www.irs.gov/trumpaccounts"
+[sources.i4547]
+title = "Instructions for Form 4547 (Rev. December 2025), Trump Account Election(s)"
+url = "https://www.irs.gov/pub/irs-pdf/i4547.pdf"
+[sources.pa40in]
+title = "2025 Pennsylvania Personal Income Tax Return Instructions (PA-40 IN)"
+url = "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf"
+[sources.finra2111]
+title = "FINRA Rule 2111, Suitability"
+url = "https://www.finra.org/rules-guidance/rulebooks/finra-rules/2111"
+
+[assumptions]
+min_rate = -10
+max_rate = 20
+high_rate = 10
+max_years = 60
+
+[a529]
+tax_free = { src = "p970", at = "page 49, What is the tax benefit of a QTP?" }
+pa_deduction = { src = "pa40in", amount = 19000, at = "page 20, Line 10, IRC Section 529 Qualified Tuition Program Contributions ($19,000 per beneficiary, per taxpayer, for 2025)" }
+pa_income_cap = { src = "pa40in", at = "page 21, Line 10 (deductions cannot exceed each person's own PA taxable income)" }
+pa_earnings = { src = "pa40in", at = "page 9, interest earned from an IRC Section 529 plan used for qualified expenses is not taxable" }
+gift = { src = "i709", at = "page 4, Annual Exclusion (a QTP contribution is a present interest); pages 8-9, Line B (five-year election up to $95,000)" }
+five_year_max = 95000
+roth_rollover = { src = "p590a", at = "page 45, Qualified tuition program rollover to a Roth IRA; also Pub 970 (2025) page 53 and 26 U.S.C. 529(c)(3)(E)" }
+roth_lifetime = 35000
+roth_account_years = 15
+roth_money_years = 5
+
+[coverdell]
+src = "p970"
+at = "page 37 (tax benefit), page 38 (limits: $2,000, under age 18, cash), page 39 (MAGI under $110,000, $220,000 joint)"
+annual = 2000
+under_age = 18
+magi = 110000
+magi_joint = 220000
+
+[custodial]
+gift = { src = "i709", at = "page 4, Annual Exclusion (gift to a minor is a present interest if the age 21 conditions are met)" }
+kiddie = { src = "i8615", amount = 2700, at = "page 1, Purpose of Form and Who Must File (unearned income over $2,700)" }
+control_age = { unverified = true, at = "Age the child takes control is set by state law and the account agreement; not confirmed from an allowed official source" }
+
+[roth]
+src = "p590a"
+at = "page 40, Roth IRAs only (lesser of $7,000 or taxable compensation); page 6, taxable compensation"
+limit = 7000
+
+[trump]
+src = "trump"
+at = "Who is eligible for a Trump Account; Get the $1,000 government contribution (page reviewed 21-Oct-2026)"
+pilot = 1000
+pilot_born_from = 2025
+pilot_born_to = 2028
+annual = 5000
+rules = { src = "i4547", at = "page 1 and pages 2-3 (contributions not before July 4, 2026; $5,000 annual limit, indexed after 2027; eligible investments; growth period ends the year before age 18)" }
+statute = { src = "irc530a", at = "subsections (b) and (c): no distribution before the year the beneficiary turns 18; no deduction for contributions before then; $5,000 limit" }
+
+[advice]
+src = "finra2111"
+at = "Rule 2111(a), a recommendation must be suitable for the customer's investment profile"

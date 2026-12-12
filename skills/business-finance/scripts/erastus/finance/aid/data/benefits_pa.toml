@@ -1,0 +1,91 @@
+# Pennsylvania benefit income limits, household sizes 1 to 8 (or 1 to 10 where the agency prints
+# 10), then the printed add-on per extra person. Every program below says the agency decides.
+
+[snap_fns]
+src = "fns_snap"
+at = "Table 1: SNAP Income Eligibility Limits, Oct. 1, 2026 through Sept. 30, 2027 (48 states and DC)"
+gross_130 = [1729, 2345, 2960, 3575, 4191, 4806, 5421, 6037]
+gross_130_add = 616
+net_100 = [1330, 1804, 2277, 2750, 3224, 3697, 4170, 4644]
+net_100_add = 474
+resources = 3000
+resources_60_or_disabled = 4750
+elderly_disabled_rule = "A household with an elderly or disabled person only has to meet the net income limit."
+standard_deduction_1_to_3 = 217
+shelter_cap = 769
+medical_floor = 35
+earned_deduction = "0.20"
+
+[snap_pa]
+src = "pa_snap"
+at = "SNAP Income Guidelines (October 2026-October 2027), Maximum Gross Monthly Income, effective Oct. 1, 2026"
+note_src = "pa_snap_release"
+note = "PA DHS labels this table 200% FPIG (Max Monthly Income). Households with incomes within these guidelines receive the TANF-funded brochure Help for Pennsylvanians in Need, which is how Pennsylvania applies broad-based categorical eligibility."
+gross_max = [2660, 3608, 4554, 5500, 6448, 7394, 8340, 9288, 10236, 11184]
+gross_max_add = 948
+
+[wic]
+src = "wic2627"
+at = "91 FR 23050-23051, Income Eligibility Guidelines effective July 1, 2026 to June 30, 2027, 48 contiguous states, D.C., Guam and Territories, 185% columns"
+annual_185 = [29526, 40034, 50542, 61050, 71558, 82066, 92574, 103082]
+annual_185_add = 10508
+monthly_185 = [2461, 3337, 4212, 5088, 5964, 6839, 7715, 8591]
+monthly_185_add = 876
+who = "pregnant, breastfeeding or postpartum women, infants, and children under 5"
+who_src = "fns_wic"
+pregnancy_size = "If someone in your household is pregnant, you may increase your household size by one for each expected birth."
+adjunct = "If you or children in your care receive Medicaid, Supplemental Nutrition Assistance Program (SNAP) or Temporary Assistance for Needy Families (TANF), you may already be income eligible for WIC."
+apply = "You must apply through a WIC agency in your area."
+
+[school_meals]
+src = "meals2627"
+at = "91 FR 17933-17935: free meals at 130% and reduced-price at 185% of the 2026 poverty guidelines, each multiplied and rounded up; monthly is annual / 12 rounded up. The printed table on p 17934 is an image; reduced-price figures match the WIC table (same 185% method)."
+free_rate = "1.30"
+reduced_rate = "1.85"
+poverty_year = 2026
+apply_src = "fns_meals_apply"
+apply = "You may apply for school meals any time during the school year by submitting an application directly to your school or district."
+snap_auto = "If you receive Supplemental Nutrition Assistance Program benefits, all of your children who attend school automatically qualify for free school meals."
+
+[liheap]
+src = "pa_liheap"
+at = "Income Requirements, Maximum Annual Income, effective Feb. 1, 2026; season Nov. 2, 2026 through April 23, 2027"
+annual_max = [23940, 32460, 40980, 49500, 58020, 66540, 75060, 83580, 92100, 100620]
+annual_max_add = 8520
+season = "November 2, 2026 through April 23, 2027"
+grants = "Cash grants range from $200 to $1,000 based on household size, income, and fuel type. Crisis grants help with a heating emergency."
+
+[medicaid_children]
+src = "pa_fpig"
+at = "Medicaid for Children and Pregnant Women Income Requirements (monthly)"
+pregnant_infant_215 = [2860, 3878, 4895, 5913, 6931, 7948, 8966, 9984]
+pregnant_infant_215_add = 1018
+age_1_to_5_157 = [2089, 2832, 3575, 4318, 5061, 5804, 6547, 7291]
+age_1_to_5_157_add = 744
+age_6_to_18_133 = [1769, 2399, 3028, 3658, 4288, 4917, 5547, 6176]
+age_6_to_18_133_add = 630
+
+[medicaid_adult]
+src = "pa_fpig"
+at = "Medicaid Income Requirements, 138% of Federal Poverty Income Guidelines, Annual Income Limits, effective Jan. 13, 2026"
+annual_138 = [22025, 29864, 37702, 45540, 53379, 61217, 69056, 76894]
+annual_138_add = 7839
+
+# CHIP chart, annual gross income, sizes 1 to 10. Free CHIP runs from free_low_1_5 (ages 1-5) or
+# free_low_6_18 (ages 6-18) up to free_upper. Infants (ages 0-1) have no free band: their $65 band
+# starts at infant_low. The low-cost bands end at low_65_upper, low_91_upper and low_104_upper;
+# full cost is above that. The chart says income below the listed amounts may mean Medical
+# Assistance.
+[chip]
+src = "pa_chip"
+at = "CHIP Income Guidelines Chart, income effective March 1, 2026; premiums effective Jan. 1, 2026"
+free_low_1_5 = [25058, 33975, 42893, 51810, 60728, 69646, 78563, 87481, 96398, 105316]
+free_low_6_18 = [21227, 28782, 36336, 43890, 51445, 58999, 66554, 74108, 81662, 89217]
+infant_low = [34314, 46526, 58738, 70950, 83162, 95374, 107586, 119798, 132010, 144222]
+free_upper = [33197, 45012, 56826, 68640, 80455, 92269, 104084, 115898, 127712, 139527]
+low_65_upper = [41816, 56697, 71579, 86460, 101342, 116224, 131105, 145987, 160868, 175750]
+low_91_upper = [45965, 62324, 78682, 95040, 111399, 127757, 144116, 160474, 176832, 193191]
+low_104_upper = [50115, 67950, 85785, 103620, 121456, 139291, 157126, 174961, 192796, 210632]
+premiums = { free = 0, low_65 = 65, low_91 = 91, low_104 = 104, full = 281 }
+phone = "1-800-986-KIDS"
+example = "A four-person household with an annual income of $69,840 will have an average monthly premium of $65 per child, plus any co-pays for services."

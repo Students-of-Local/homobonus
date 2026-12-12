@@ -1,0 +1,14 @@
+# Federal Pell Grant scheduled award amounts by award year.
+
+[award."2026-27"]
+src = "gen2601"
+at = "GEN-26-01: maximum $7,395 under Pub. L. 119-37; minimum is 10% of the maximum rounded to the nearest $5 (HEA 401(a)(2)(F), 401(b)(1)(B)(ii)); SAI at or above twice the maximum ($14,790) gets no Pell (Pub. L. 119-21) except under the Special Rule"
+max = 7395
+min = 740
+round_to = 5
+
+[award."2027-28"]
+src = "sai2728"
+at = "No maximum Pell award for 2027-28 had been announced in a source read on 2026-11-27"
+unverified = true
+round_to = 5

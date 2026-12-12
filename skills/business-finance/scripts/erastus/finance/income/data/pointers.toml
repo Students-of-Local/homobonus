@@ -1,0 +1,94 @@
+# Official screening and help tools. Pointers only: the agency decides who qualifies.
+# Each URL returned HTTP 200 on 2026-11-27 (checked = date).
+
+[[pointer]]
+id = "eitc_assistant"
+topic = "tax_credits"
+title = "IRS EITC Assistant"
+url = "https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit/use-the-eitc-assistant"
+runs_it = "Internal Revenue Service"
+what = "Answers questions to screen for the Earned Income Tax Credit and estimate its amount."
+checked = "2026-11-27"
+
+[[pointer]]
+id = "pa_wptc"
+topic = "tax_credits"
+title = "PA Working Pennsylvanians Tax Credit"
+url = "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax/working-pennsylvanians-tax-credit"
+runs_it = "Pennsylvania Department of Revenue"
+what = "Pennsylvania's credit equal to 10 percent of the federal EITC, with the department's calculator."
+checked = "2026-11-27"
+
+[[pointer]]
+id = "free_file"
+topic = "tax_help"
+title = "IRS Free File"
+url = "https://www.irs.gov/filing/irs-free-file-do-your-taxes-for-free"
+runs_it = "Internal Revenue Service"
+what = "Free federal filing software offers for people under the IRS income limit."
+checked = "2026-11-27"
+
+[[pointer]]
+id = "vita"
+topic = "tax_help"
+title = "IRS free tax return preparation (VITA and TCE)"
+url = "https://www.irs.gov/individuals/free-tax-return-preparation-for-qualifying-taxpayers"
+runs_it = "Internal Revenue Service"
+what = "Free tax preparation by IRS-certified volunteers, with the income limit and site locator."
+checked = "2026-11-27"
+
+[[pointer]]
+id = "benefit_finder"
+topic = "general"
+title = "USA.gov Benefit Finder"
+url = "https://www.usa.gov/benefit-finder"
+runs_it = "USA.gov (U.S. General Services Administration)"
+what = "Questionnaire that lists federal benefits a person may be able to apply for."
+checked = "2026-11-27"
+
+[[pointer]]
+id = "pa_compass"
+topic = "general"
+title = "Pennsylvania COMPASS"
+url = "https://www.compass.state.pa.us/"
+runs_it = "Pennsylvania Department of Human Services"
+what = "Pennsylvania Department of Human Services site to screen for and apply to state human services programs."
+unverified = true  # page renders with JavaScript; the URL loads (redirects to compass.dhs.pa.gov) but the program list was not read
+checked = "2026-11-27"
+
+[[pointer]]
+id = "pa_211"
+topic = "general"
+title = "PA 211"
+url = "https://www.pa211.org/"
+runs_it = "PA 211 (United Way network)"
+what = "Free referral line and website for local help with food, housing, utilities and more. Dial 211."
+checked = "2026-11-27"
+
+[[pointer]]
+id = "healthcare_screener"
+topic = "health"
+title = "HealthCare.gov screener"
+url = "https://www.healthcare.gov/screener/"
+runs_it = "Centers for Medicare and Medicaid Services"
+what = "Short questionnaire about health coverage options and lower costs on Marketplace plans."
+unverified = true  # page renders with JavaScript; the URL loads but its text was not read
+checked = "2026-11-27"
+
+[[pointer]]
+id = "withholding_estimator"
+topic = "withholding"
+title = "IRS Tax Withholding Estimator"
+url = "https://www.irs.gov/individuals/tax-withholding-estimator"
+runs_it = "Internal Revenue Service"
+what = "Estimates federal withholding from pay stubs and suggests a new Form W-4."
+checked = "2026-11-27"
+
+[[pointer]]
+id = "salary_finder"
+topic = "pay"
+title = "CareerOneStop Salary Finder"
+url = "https://www.careeronestop.org/Toolkit/Wages/find-salary.aspx"
+runs_it = "U.S. Department of Labor (CareerOneStop)"
+what = "Typical wages for an occupation by state and metro area."
+checked = "2026-11-27"

@@ -1,0 +1,48 @@
+# Official figures and pages used by the income skill. Each URL was loaded on 2026-11-27.
+
+[sources.tc751]
+title = "IRS Topic no. 751, Social Security and Medicare withholding rates"
+url = "https://www.irs.gov/taxtopics/tc751"
+
+[sources.irs_estimated]
+title = "IRS, Estimated taxes"
+url = "https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes"
+
+[sources.f1040es]
+title = "IRS, About Form 1040-ES, Estimated Tax for Individuals"
+url = "https://www.irs.gov/forms-pubs/about-form-1040-es"
+
+[sources.pa_estimated]
+title = "PA Department of Revenue, Personal Income Tax Guide: Income subject to withholding, estimated payments, penalties, interest"
+url = "https://www.pa.gov/agencies/revenue/forms-and-publications/pa-personal-income-tax-guide/income-subject-withholding-estimated-payments-penalties-interest-other-additions"
+
+[sources.i1040gi]
+title = "IRS, 2025 Instructions for Form 1040"
+url = "https://www.irs.gov/instructions/i1040gi"
+
+[sources.withholding_estimator]
+title = "IRS Tax Withholding Estimator"
+url = "https://www.irs.gov/individuals/tax-withholding-estimator"
+
+[sources.pa_wptc]
+title = "PA Department of Revenue, Working Pennsylvanians Tax Credit"
+url = "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax/working-pennsylvanians-tax-credit"
+
+[sources.cfr_778_107]
+title = "29 CFR 778.107, General standard for overtime pay (eCFR)"
+url = "https://www.ecfr.gov/current/title-29/subtitle-B/chapter-V/subchapter-B/part-778/subpart-B/section-778.107"
+
+[fica]
+employee_social_security = 0.062
+employee_medicare = 0.0145
+src = "tc751"
+at = "Social Security and Medicare withholding rates: 6.2% employee Social Security, 1.45% employee Medicare"
+
+[estimates]
+federal_owe_threshold = 1000
+pa_income_threshold = 9500
+pa_tax_threshold = 292
+federal_src = "irs_estimated"
+federal_at = "Who must pay estimated tax: expect to owe $1,000 or more when the return is filed"
+pa_src = "pa_estimated"
+pa_at = "Who Must Make Estimated Tax Payments: income not subject to withholding reasonably expected to exceed $9,500 ($292 in tax)"

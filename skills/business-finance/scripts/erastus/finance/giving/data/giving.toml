@@ -1,0 +1,129 @@
+# Figures for charitable giving (tax year 2025, with 2026 planning notes) and gifts to people
+# (Form 709, calendar years 2025 and 2026). Each table names its source and where the figure is
+# printed. Page numbers are the printed page numbers. Read on 2026-11-27.
+
+[meta]
+read_on = "2026-11-27"
+
+[sources.p526]
+title = "Publication 526 (2025), Charitable Contributions"
+url = "https://www.irs.gov/pub/irs-prior/p526--2025.pdf"
+[sources.p561]
+title = "Publication 561 (Rev. December 2025), Determining the Value of Donated Property"
+url = "https://www.irs.gov/pub/irs-pdf/p561.pdf"
+[sources.i709]
+title = "2025 Instructions for Form 709, United States Gift (and Generation-Skipping Transfer) Tax Return"
+url = "https://www.irs.gov/pub/irs-prior/i709--2025.pdf"
+[sources.rp2532]
+title = "Rev. Proc. 2025-32 (2026 inflation adjusted items)"
+url = "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf"
+[sources.obbb]
+title = "IRS, One, Big, Beautiful Bill provisions (Working Families Tax Cuts)"
+url = "https://www.irs.gov/newsroom/one-big-beautiful-bill-provisions"
+[sources.irc170]
+title = "26 U.S.C. 170, Charitable contributions and gifts"
+url = "https://www.law.cornell.edu/uscode/text/26/170"
+[sources.irc68]
+title = "26 U.S.C. 68, Overall limitation on itemized deductions"
+url = "https://www.law.cornell.edu/uscode/text/26/68"
+[sources.irc529]
+title = "26 U.S.C. 529, Qualified tuition programs"
+url = "https://www.law.cornell.edu/uscode/text/26/529"
+[sources.p525]
+title = "Publication 525 (2025), Taxable and Nontaxable Income"
+url = "https://www.irs.gov/pub/irs-prior/p525--2025.pdf"
+[sources.pa40in]
+title = "2025 Pennsylvania Personal Income Tax Return Instructions (PA-40 IN)"
+url = "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf"
+[sources.pasp]
+title = "2025 PA-40 Schedule SP, Special Tax Forgiveness, and its instructions"
+url = "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40sp.pdf"
+[sources.painh]
+title = "PA Department of Revenue, Inheritance Tax"
+url = "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/inheritance-tax"
+[sources.teos]
+title = "IRS Tax Exempt Organization Search (IRS.gov/TEOS)"
+url = "https://www.irs.gov/charities-non-profits/tax-exempt-organization-search"
+
+# Substantiation thresholds, dollars.
+[substantiation]
+src = "p526"
+cash_record = { at = "pages 29-30, Cash Contributions (bank record or written communication)" }
+cwa = { amount = 250, at = "page 30, Contributions of $250 or More; page 31, Deductions of at Least $250 but Not More Than $500" }
+not_combined = { at = "page 30, Amount of contribution (separate contributions are not combined)" }
+qpq = { amount = 75, at = "page 6, Written statement (payment of more than $75 partly for goods or services)" }
+noncash_receipt = { amount = 250, at = "page 31, Deductions of Less Than $250" }
+form_8283 = { amount = 500, at = "page 33, Total deduction over $500 (Form 8283 Section A)" }
+appraisal = { amount = 5000, at = "pages 32-33, Deductions Over $5,000 and Deduction over $5,000 (Form 8283 Section B)" }
+similar_items = { src = "p561", at = "page 10, Deductions of More Than $5,000 (similar items, books example)" }
+vehicle = { amount = 500, at = "page 11, Cars, Boats, and Airplanes and Form 1098-C; page 12, Deduction $500 or less" }
+vehicle_no_appraisal = { at = "page 18, Qualified vehicle donation; page 32, Deductions Over $5,000" }
+condition = { at = "page 11, Clothing and Household Items (good used condition or better)" }
+poor_condition_over_500 = { amount = 500, at = "page 18, Article of clothing or household item over $500 not in good used condition; page 33" }
+benefit = { at = "page 4, Contributions From Which You Benefit" }
+
+# AGI limits for 2025, as fractions of AGI.
+[limits]
+src = "p526"
+at = "page 22, Limits on Deductions; page 25, How To Figure Your Deduction When Limits Apply, steps 1-5"
+cash_60 = "0.60"
+noncash_50 = "0.50"
+thirty = "0.30"
+twenty = "0.20"
+tip_20 = { at = "page 22, Tip: total contributions 20% or less of AGI" }
+carryover_years = 5
+carryover = { at = "page 28, Carryovers (next 5 years)" }
+worksheet2 = { at = "page 26, Instructions for Worksheet 2 (not usable with a carryover); pages 27-28, Worksheet 2" }
+
+[pa]
+src = "pa40in"
+at = "page 9, Deductions: PA law does not allow standard deductions ... itemized deductions"
+
+# 2026 planning notes from Pub. L. 119-21.
+[y2026.non_itemizer]
+src = "obbb"
+at = "Permanent deduction for certain charitable cash contributions made by individuals who do not itemize (Section 70424); 26 U.S.C. 170(p)"
+single = 1000
+joint = 2000
+[y2026.floor]
+src = "irc170"
+at = "26 U.S.C. 170(b)(1)(I), 0.5-percent floor; Pub. L. 119-21 section 70425, taxable years beginning after December 31, 2025"
+rate = "0.005"
+[y2026.cap]
+src = "irc68"
+at = "26 U.S.C. 68(a), reduction by 2/37; Pub. L. 119-21 section 70111(c), taxable years beginning after December 31, 2025"
+
+[teos]
+src = "teos"
+at = "Pub 526 (2025) page 3, How to check whether an organization can receive deductible charitable contributions"
+
+# Gift tax figures by calendar year.
+[gift.2025]
+src = "i709"
+annual_exclusion = 19000
+noncitizen_spouse = 190000
+basic_exclusion = 13990000
+basic_credit = 5541800
+at = "page 1, What's New (annual exclusion $19,000; non-citizen spouse $190,000; basic exclusion $13,990,000; basic credit $5,541,800)"
+[gift.2026]
+src = "rp2532"
+annual_exclusion = 19000
+noncitizen_spouse = 194000
+basic_exclusion = 15000000
+at = "section 4.42(1) and (2) (annual exclusion $19,000; non-citizen spouse $194,000); section 2.14, page 8 (basic exclusion $15,000,000)"
+
+[gift.rules]
+src = "i709"
+who_must_file = "page 2, Who Must File"
+splitting = "page 2, Who Must File (you must file to split gifts, regardless of amount)"
+charity = "page 2, Gifts to charities"
+spouse = "page 3, Gifts to your spouse"
+tuition_medical = "page 3, Educational exclusion and Medical exclusion"
+annual = "page 4, Annual Exclusion (future interests; QTP contribution is a present interest)"
+qtp_election = "pages 8-9, Line B. Qualified Tuition Programs; 26 U.S.C. 529(c)(2)(B)"
+qtp_years = 5
+
+[received]
+federal = { src = "p525", at = "page 33, Gifts and inheritances" }
+pa_sp = { src = "pasp", at = "instructions page 7, Line 5 (gifts received)" }
+pa_inheritance = { src = "painh", at = "Inheritance tax rates: 0, 4.5, 12 and 15 percent" }

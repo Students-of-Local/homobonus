@@ -1,0 +1,156 @@
+# Debts skill rules and figures. Every table names its source (src) and location (at).
+
+[meta]
+read_on = "2026-11-27"
+ecfr_issue = "2026-11-18 (Title 12 and Title 16, up to date as of 2026-11-24)"
+
+[sources.reg_z_1026_7]
+title = "12 CFR 1026.7(b)(12), Repayment disclosures (Regulation Z)"
+url = "https://www.ecfr.gov/current/title-12/chapter-X/part-1026/subpart-B/section-1026.7#p-1026.7(b)(12)"
+[sources.reg_z_m1]
+title = "12 CFR part 1026, Appendix M1, Repayment Disclosures"
+url = "https://www.ecfr.gov/current/title-12/chapter-X/part-1026/appendix-Appendix%20M1%20to%20Part%201026"
+[sources.reg_z_m2]
+title = "12 CFR part 1026, Appendix M2, Sample Calculations of Repayment Disclosures"
+url = "https://www.ecfr.gov/current/title-12/chapter-X/part-1026/appendix-Appendix%20M2%20to%20Part%201026"
+[sources.reg_z_supp_i]
+title = "12 CFR part 1026, Supplement I, Official Interpretations"
+url = "https://www.ecfr.gov/current/title-12/chapter-X/part-1026/appendix-Supplement%20I%20to%20Part%201026"
+[sources.reg_z_j]
+title = "12 CFR part 1026, Appendix J, Annual Percentage Rate Computations for Closed-End Credit Transactions (equations and examples read from the CFPB copy, files.consumerfinance.gov/eregulations/ER22DE11.062-1.png to .067-2.png and cfpb_regulations_1026-J-c-6 and c-7)"
+url = "https://www.consumerfinance.gov/rules-policy/regulations/1026/j/"
+[sources.reg_z_1026_22]
+title = "12 CFR 1026.22, Determination of annual percentage rate"
+url = "https://www.ecfr.gov/current/title-12/chapter-X/part-1026/subpart-C/section-1026.22"
+[sources.tsr]
+title = "16 CFR 310.4(a)(5), Telemarketing Sales Rule, debt relief advance fees"
+url = "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-310/section-310.4#p-310.4(a)(5)"
+[sources.ust]
+title = "U.S. Trustee Program, List of Credit Counseling Agencies Approved Pursuant to 11 U.S.C. 111"
+url = "https://www.justice.gov/ust/list-credit-counseling-agencies-approved-pursuant-11-usc-111"
+[sources.pa_5525]
+title = "42 Pa.C.S. 5525, Four year limitation (Pennsylvania General Assembly)"
+url = "https://www.legis.state.pa.us/cfdocs/legis/LI/consCheck.cfm?txtType=HTM&ttl=42&div=0&chpt=55&sctn=25&subsctn=0"
+[sources.cfpb_prioritizing]
+title = "CFPB Your Money, Your Goals: Prioritizing bills (tool)"
+url = "https://files.consumerfinance.gov/f/documents/cfpb_your-money-your-goals_prioritizing-bills_tool.pdf"
+[sources.cfpb_ask_1423]
+title = "CFPB Ask: Can debt collectors collect a debt that's several years old?"
+url = "https://www.consumerfinance.gov/ask-cfpb/can-debt-collectors-collect-a-debt-thats-several-years-old-en-1423/"
+[sources.cfpb_ask_1457]
+title = "CFPB Ask: What is a debt relief program and how do I know if I should use one?"
+url = "https://www.consumerfinance.gov/ask-cfpb/what-is-a-debt-relief-program-and-how-do-i-know-if-i-should-use-one-en-1457/"
+[sources.cfpb_ask_1791]
+title = "CFPB Ask: What is a debt-to-income ratio?"
+url = "https://www.consumerfinance.gov/ask-cfpb/what-is-a-debt-to-income-ratio-en-1791/"
+[sources.studentaid_idr]
+title = "Federal Student Aid: income-driven repayment plans"
+url = "https://studentaid.gov/manage-loans/repayment/plans/income-driven"
+unverified = true
+note = "Not read: studentaid.gov is outside the domains this build may fetch. Used only as a pointer; no figure comes from it."
+[sources.skill]
+title = "This skill's own rule (docs/SPEC-debts.md), not an official source"
+url = "docs/SPEC-debts.md"
+
+[interest.monthly]
+label = "Estimate: interest = balance x APR / 12 each month. Lenders usually charge a daily rate, so real interest differs a little."
+src = "skill"
+at = "SPEC-debts rule 3"
+[interest.daily]
+label = "Estimate: interest = balance x APR / 365 x days in the month, assuming the balance does not change during the month (no new charges, payment at month end)."
+src = "skill"
+at = "SPEC-debts rule 3"
+
+[methods.snowball]
+label = "Snowball (smallest balance first) is a rule of thumb popularized by Dave Ramsey. Avalanche (highest APR first) costs the least interest when the budget is the same."
+src = "skill"
+at = "SPEC-debts rule 6"
+
+[m1]
+months_cutoff = 24
+estimate_tolerance_months = 2
+payment_tolerance_percent = 10
+warning_text = "Minimum Payment Warning: If you make only the minimum payment each period, you will pay more in interest and it will take you longer to pay off your balance."
+negative_amortization_text = "Minimum Payment Warning: Even if you make no more charges using this card, if you make only the minimum payment each month we estimate you will never pay off the balance shown on this statement because your payment will be less than the interest charged each month."
+pay_more_text = "If you make more than the minimum payment each period, you will pay less in interest and pay off your balance sooner."
+omit_36_text = "Regulation Z leaves out the 3-year payment lines when the minimum-payment estimate rounds to 3 years or less, or when the 3-year payment is less than the minimum payment (12 CFR 1026.7(b)(12)(i)(F)(2))."
+assumptions = "Appendix M1 (b)(4): only minimum payments, no new charges or fees, rates do not change, no grace period, all months 365/12 days, payments go to lower-rate balances first."
+src = "reg_z_1026_7"
+at = "1026.7(b)(12)(i)(A), (B), (F)(2) and (ii)(A), (B); Appendix M1 (b)(4), (b)(5), (d)(4); comment 7(b)(12)(i)(F)-1"
+
+[transfer]
+deferred_interest_text = "Ask whether the offer is 'deferred interest'. If so, interest from the start can be charged if the balance is not paid in full by the end of the promotion. This comparison assumes a true 0 or low promotional rate."
+assumptions = "Same fixed payment each month in both cases, no new purchases, interest = balance x APR / 12 (estimate), fee added to the transferred balance."
+src = "reg_z_m1"
+at = "Appendix M1 (a)(2), definition of deferred interest or similar plan"
+
+[apr_tolerance]
+regular = "0.125"
+irregular = "0.25"
+src = "reg_z_1026_22"
+at = "1026.22(a)(2) and (a)(3); comment 22(a)(2)-1"
+mortgage_note = "Loans secured by real property or a dwelling have extra tolerances tied to the finance charge (1026.22(a)(4) and (5)); this tool does not check them."
+
+[dti]
+label = "Debt-to-income ratio = monthly debt payments / gross monthly income. Lenders use it to screen applications; it is not a law, and limits differ by lender and loan."
+src = "cfpb_ask_1791"
+at = "How do I calculate my debt-to-income ratio?"
+
+[triage]
+label = "Order based on the CFPB 'Prioritizing bills' tool: protect your housing and income, keep your insurance, and meet court-ordered obligations. Food, tax debts, and putting secured debts ahead of unsecured debts are this skill's ordering, not the CFPB's words."
+src = "cfpb_prioritizing"
+at = "What to do; pages 2 and 3 (things I need for a job, insurance, housing, obligations I have to pay)"
+
+[triage.categories.housing]
+tier = 1
+why = "Rent, mortgage or property tax: missing it risks late fees, eviction or foreclosure (CFPB Prioritizing bills)."
+[triage.categories.utilities]
+tier = 2
+why = "Gas, electric, water: unpaid utilities may be cut off, with reconnection fees (CFPB Prioritizing bills)."
+[triage.categories.food]
+tier = 3
+why = "Food is a basic need. This tier is this skill's ordering; the CFPB tool says to pay for necessities first."
+[triage.categories.work]
+tier = 4
+why = "Transportation to work, childcare, job equipment: losing them can cost the job (CFPB Prioritizing bills, things I need for a job)."
+[triage.categories.insurance]
+tier = 5
+why = "Car, health, renters or home insurance: going without puts the car, health and assets at risk (CFPB Prioritizing bills)."
+[triage.categories.secured_debt]
+tier = 6
+why = "Secured debt: the lender can take the property (for example, repossess a car). Skill ordering."
+[triage.categories.court_ordered]
+tier = 7
+why = "Child support, court-ordered fines and fees: not paying may bring legal consequences (CFPB Prioritizing bills)."
+[triage.categories.tax_debt]
+tier = 7
+why = "Tax debt: the government has strong collection powers. This tier is this skill's ordering, not the CFPB's words."
+[triage.categories.unsecured_debt]
+tier = 8
+why = "Credit cards, medical, personal, payday and student loans: late fees and credit damage, but no property is taken without a court case (CFPB Prioritizing bills, obligations)."
+
+[warnings.debt_relief_fees]
+when = "always"
+text = "A debt relief company that sells by phone may not charge a fee until it has settled or changed at least one debt and you have made at least one payment under that deal (16 CFR 310.4(a)(5)(i)). Be wary of any company that wants money first."
+src = "tsr"
+at = "310.4(a)(5)(i)(A) and (B)"
+[warnings.credit_counseling]
+when = "always"
+text = "Nonprofit credit counseling agencies approved by the U.S. Trustee Program are listed by state at justice.gov/ust (List of Credit Counseling Agencies Approved Pursuant to 11 U.S.C. 111)."
+src = "ust"
+at = "Approved Agencies by State"
+[warnings.call_creditors]
+when = "always"
+text = "If you must miss a payment, call the company you owe yourself and explain before the due date. A certified credit or housing counselor can help build a plan. This assistant never contacts anyone for you."
+src = "cfpb_prioritizing"
+at = "A step further"
+[warnings.old_debt_restart]
+when = "old_debt"
+text = "Making a partial payment or saying you owe an old debt may restart the time a collector has to sue (CFPB). In Pennsylvania the four-year limitation for contract actions is 42 Pa.C.S. 5525. Whether a payment affects your debt is a legal question: ask legal aid before you pay on an old debt. This is not legal advice."
+src = "cfpb_ask_1423"
+at = "When does the statute of limitations period begin?; 42 Pa.C.S. 5525(a)"
+[warnings.student_federal]
+when = "student_federal"
+text = "Federal student loans have income-driven repayment plans that can lower the payment. Check them at studentaid.gov (Federal Student Aid) or with your loan servicer. This assistant does not compute those payments. Federal student loans have no statute of limitations (CFPB)."
+src = "cfpb_ask_1423"
+at = "Some debts, though, such as federal student loans don't have a statute of limitations; IDR pointer: studentaid_idr (unverified)"

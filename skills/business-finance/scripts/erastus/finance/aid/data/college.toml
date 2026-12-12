@@ -1,0 +1,147 @@
+# FAFSA dates, PA State Grant facts, scholarship pointers, scam warning signs and the checklist.
+# Quotes are verbatim except where "edited" says a dash was replaced with a comma (repo rule: no
+# em or en dashes in any file).
+
+[fafsa."2026-27"]
+src = "fafsa2627"
+at = "Form p 1, Apply by the Deadlines; 91 FR 37096 (FR 2026-12462)"
+opens = "2025-10-01"
+federal_deadline = "2027-06-30"
+corrections_deadline = "2027-09-11"
+corrections_src = "fr_fafsa2627"
+tax_year = 2024
+pa_deadline_aug1 = "2026-08-01"
+pa_deadline_may1 = "2026-05-01"
+
+[fafsa."2027-28"]
+src = "fafsa2728"
+at = "Form p 1, Apply by the Deadlines; state deadlines list (Pennsylvania)"
+opens = "2026-10-01"
+opens_note_src = "ea_beta2728"
+opens_note = "FSA's Sept. 23, 2026 update says the 2027-28 FAFSA form is now live to the general public."
+federal_deadline = "2028-06-30"
+corrections_deadline_unverified = true
+tax_year = 2025
+pa_deadline_aug1 = "2027-08-01"
+pa_deadline_may1 = "2027-05-01"
+
+[pa_grant]
+src = "pheaa_grant"
+at = "PHEAA State Grant Program page and FAQ"
+pa_deadline_text = "First-time applicants enrolled in a community college, business/trade/technical school, hospital school of nursing, designated Pennsylvania open-admission institution, or nontransferable two-year program: Aug. 1. All other applicants: May 1."
+aug1_programs = ["community_college", "open_admission", "trade_technical", "hospital_nursing", "two_year_nontransferable"]
+residency = "Applicants 18 or older need 12 consecutive months of Pennsylvania residency before the deadline; under 18, a supporting parent or guardian must meet it."
+diploma = "High school graduate, GED, or Keystone Diploma holder."
+progress = "No GPA requirement, but the student must make satisfactory academic progress."
+grantus = "First-time applicants complete the PA State Grant Form in GrantUs after the FAFSA."
+formula = "PHEAA says adjusted gross income is only one component it uses to calculate the award; the awarding formula is not published."
+
+[pa_grant.max."2026-27"]
+src = "pheaa_release"
+at = "PHEAA press release, July 30, 2026"
+amount = 6000
+
+[pa_grant.max."2027-28"]
+src = "pheaa_grant"
+at = "No 2027-28 maximum had been announced in a source read on 2026-11-27"
+unverified = true
+
+[[scholarship_pointers]]
+src = "careeronestop_scholarships"
+what = "Scholarship Finder from the U.S. Department of Labor. Search by field, level and location."
+unverified = true
+note = "The page blocked automated reading on 2026-11-27; the URL is a pointer only."
+
+[[scholarship_pointers]]
+src = "studentaid_scholarships"
+what = "Federal Student Aid's page on finding and applying for scholarships."
+
+[[scholarship_pointers]]
+src = "pheaa_grant"
+what = "PHEAA runs the PA State Grant and other Pennsylvania grant programs."
+
+[[scholarship_pointers]]
+src = "fafsa_online"
+what = "The FAFSA is the application for federal aid and the PA State Grant. Many school scholarships also use it."
+
+[[scam_signs]]
+id = "fee"
+src = "ftc_scholarship"
+quote = "Never pay to apply for a scholarship. If a company promises you a scholarship or grant in exchange for a “processing cost,” “redemption fee,” or other upfront payment, walk away."
+words = ["fee", "processing cost", "processing fee", "redemption", "upfront", "up-front", "application fee", "pay to apply", "small charge", "deposit"]
+
+[[scam_signs]]
+id = "guarantee"
+src = "ftc_scholarship"
+quote = "legitimate companies never guarantee or promise scholarships or grants."
+words = ["guarantee", "guaranteed", "money back", "money-back", "promise you", "you will win", "100%"]
+
+[[scam_signs]]
+id = "account_number"
+src = "ftc_scholarship"
+quote = "I just need your credit card or bank account number to hold this scholarship."
+words = ["credit card", "debit card", "bank account", "account number", "routing number", "card number"]
+
+[[scam_signs]]
+id = "fsa_id"
+src = "ftc_scholarship"
+quote = "Never share your FSA ID (the username and password that you use to apply for the FAFSA) with anyone, including companies or consultants."
+edited = true
+words = ["fsa id", "fsa username", "password", "log in for you", "login for you", "sign in for you", "your username"]
+
+[[scam_signs]]
+id = "fafsa_fee"
+src = "ftc_scholarship"
+quote = "Never pay anyone to fill out or process your FAFSA. That’s probably a scam."
+words = ["fafsa service", "fafsa fee", "fill out your fafsa", "complete your fafsa", "file your fafsa", "process your fafsa", "fafsa for you"]
+
+[[scam_signs]]
+id = "unentered_contest"
+src = "ftc_scholarship"
+quote = "You're a finalist [for a contest you never entered]."
+words = ["finalist", "you have been selected", "you've been selected", "you were selected", "you won", "you have won"]
+
+[[scam_signs]]
+id = "seminar"
+src = "ftc_scholarship"
+quote = "Never pay at a seminar on how to get financial aid or scholarships."
+words = ["seminar", "workshop", "free session", "information session", "one-time offer", "today only"]
+
+[[scam_signs]]
+id = "grant_list"
+src = "ftc_grants"
+quote = "Don’t pay for a list of government grants, and don’t pay any up-front fees."
+edited = true
+words = ["list of grants", "grant list", "government grant", "federal grant", "free grant", "free money"]
+
+[[scam_signs]]
+id = "agency_demand"
+src = "ftc_grants"
+quote = "No government agency will ever contact you to demand that you pay to get a grant."
+words = ["department of education will", "government agency", "federal agency", "grants department", "on behalf of the government"]
+
+[[scam_signs]]
+id = "personal_numbers"
+src = "ftc_grants"
+quote = "Government agencies will never call, text, message you on social media, or email to ask for your Social Security, bank account, or credit card number."
+words = ["social security number", "ssn", "social security", "date of birth and"]
+
+[[scam_signs]]
+id = "out_of_blue"
+src = "ftc_grants"
+quote = "The government won’t get in touch out of the blue about grants."
+words = ["we called you", "we are calling", "this message is from", "text message", "direct message", "facebook message", "you qualify for a grant"]
+
+[[scam_signs]]
+id = "odd_payment"
+src = "ftc_grants"
+context = "When someone tells you to pay with a gift card, wire transfer, or cryptocurrency"
+quote = "That’s always a scam."
+words = ["gift card", "wire transfer", "wire the", "western union", "moneygram", "crypto", "bitcoin", "zelle", "cash app", "venmo"]
+
+[scam_report]
+src = "ftc_report"
+text = "Report scholarship and grant scams to the FTC at ReportFraud.ftc.gov or to your state attorney general."
+fafsa_free = "Only you and your family can complete your FAFSA, which is always free to fill out and submit."
+fafsa_free_edited = true
+fafsa_free_src = "ftc_scholarship"
