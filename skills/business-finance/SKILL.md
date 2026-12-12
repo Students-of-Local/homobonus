@@ -1,7 +1,8 @@
 ---
 name: business-finance
 description: >-
-  Use when pricing services or products, building a quote, creating or chasing
+  Use when budgeting household income, comparing debt or savings plans,
+  checking student aid, giving, personal taxes, matching owner draws, pricing services or products, building a quote, creating or chasing
   an invoice, setting up bookkeeping or a chart of accounts, reconciling bank
   statements, reading a P&L or balance sheet, building a 13-week cash-flow
   forecast, computing gross margin, break-even, CAC, LTV, payback, runway,
@@ -9,9 +10,18 @@ description: >-
   1099-NECs, or a CPA handoff packet, even if only a rough number, formula, or
   template is wanted.
 ---
-# Business Finance
+# Personal and business finance
 
-Manage pricing, invoicing, bookkeeping, unit economics, cash flow, and business tax preparation with deterministic math. Run `skills/business-finance/scripts/biz_calc.py` for every calculation when Python is available, and read `skills/business-finance/references/financial-models.md` for chart-of-accounts, statement, and 13-week cash-flow templates. Route entity, contract, and state tax-registration questions to `skills/business-law/SKILL.md` and `skills/state-law/SKILL.md`. You are not a CPA.
+Manage pricing, invoicing, bookkeeping, unit economics, cash flow, and business tax preparation with deterministic math. Run `skills/business-finance/scripts/biz_calc.py` for business calculations when Python is available, and read `skills/business-finance/references/financial-models.md` for chart-of-accounts, statement, and 13-week cash-flow templates. Route entity, contract, and state tax-registration questions to `skills/business-law/SKILL.md` and `skills/state-law/SKILL.md`. You are not a CPA.
+
+## Start with one ledger
+
+Use Python 3.11 or newer. From the plugin root, run `python3 skills/business-finance/scripts/finance.py` with the command below. Resolve the script to an absolute path if you change folders. Use redacted inputs. Never send records, move money or file returns.
+
+- Personal only. Run `tools`, then `schema NAME`. Read the matching `REFERENCE.md` in the directory `erastus/finance/` next to the script in budgeting, debts, income, savings, aid, giving or taxes. Run `batch` with a JSON array on stdin. Each entry has `tool` and `args`. Supply all calls in order each time. Saving and loading are disabled. On error, fix the named call and rerun the whole array. Show every flag. A refusal or missing document stays unresolved.
+- Business only. Use `business` followed by the existing calculator arguments.
+- Both. Use `reconcile`. Copy one month of dollar amounts into plain JSON strings like "12.30" without currency symbols or commas for sales, business_costs, draw_paid, outside_income, home_costs, draw_received. Exclude the draw from income and expenses. Read the two draw entries separately. Ask for missing entries. Never assume a match or round away a difference. Report all three cash changes only on exit zero. This checks the supplied totals, not statement completeness.
+- For tax and benefit rules check the year, jurisdiction and primary source first. The personal return engine covers 2025 US federal, Pennsylvania and Erie local calculations. Stop outside documented coverage. Bring flags to a qualified preparer.
 
 ## 1. Price and quote
 

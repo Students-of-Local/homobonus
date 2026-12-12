@@ -1,7 +1,7 @@
 {
   "name": "homobonus",
   "version": "1.0.0",
-  "description": "Open-source business skill suite for AI assistants: US state law and government portal navigation, business law and contracts, business finance with deterministic calculators, management, marketing, sales, suppliers, and executive presentations.",
+  "description": "Open-source business skill suite for AI assistants: US state law and government portal navigation, business law and contracts, personal and business finance with deterministic calculators, management, marketing, sales, suppliers, and executive presentations.",
   "author": {
     "name": "Students of Local",
     "url": "https://github.com/Students-of-Local"
@@ -13,7 +13,7 @@
   "interface": {
     "displayName": "Homobonus",
     "shortDescription": "Practical business operations, US state systems, contracts, finance, and decks",
-    "longDescription": "Open-source business skill suite for AI assistants: US state law and government portal navigation across all 50 states and DC, commercial contract review and drafting, deterministic financial calculators, management cadence, marketing, sales pipelines, supplier sourcing, and executive presentations.",
+    "longDescription": "Open-source business skill suite for AI assistants: US state law and government portal navigation across all 50 states and DC, commercial contract review and drafting, personal and business finance calculators, management cadence, marketing, sales pipelines, supplier sourcing, and executive presentations.",
     "developerName": "Students of Local",
     "category": "Business & Productivity",
     "capabilities": [

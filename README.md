@@ -1,6 +1,6 @@
 # Homobonus
 
-An open-source Agent Skills suite and deterministic calculator toolkit for running a real business: US state-law and government portal navigation across all 50 states and DC, commercial contracts, business finance, management, marketing, sales, supplier procurement, and executive presentations.
+An open-source Agent Skills suite and deterministic calculator toolkit for running a real business: US state-law and government portal navigation across all 50 states and DC, commercial contracts, personal and business finance, management, marketing, sales, supplier procurement, and executive presentations.
 
 Built for AI assistants that should verify primary `.gov` rules, compute numbers instead of eyeballing them, and stop before signing, filing, spending, or sending.
 
@@ -11,7 +11,7 @@ Built for AI assistants that should verify primary `.gov` rules, compute numbers
 | **Router** | [`skills/homobonus/SKILL.md`](skills/homobonus/SKILL.md) (mirrored at [`SKILL.md`](SKILL.md)) | Domain routing, multi-skill workflows, and 6 mandatory guardrails |
 | **US State Law** | [`skills/state-law/SKILL.md`](skills/state-law/SKILL.md) | 6-portal lookup blueprint for any US state + DC (SOS, Revenue/Nexus, Labor/SUTA/Workers' Comp, Licenses/Zoning, Primary Statutes, AG Privacy/Auto-Renewal) + federal agencies |
 | **Business Law** | [`skills/business-law/SKILL.md`](skills/business-law/SKILL.md) | Entity choice, corporate hygiene, MSA/SOW/SaaS/NDA/contractor/employment/lease/supply/founder contract drafting and redlines, trademarks, IP |
-| **Business Finance** | [`skills/business-finance/SKILL.md`](skills/business-finance/SKILL.md) | Pricing, quotes, invoicing, bookkeeping, bank reconciliation, 13-week cash flow, unit economics, estimated taxes, 1099-NEC, CPA handoff + `biz_calc.py` |
+| **Personal and Business Finance** | [`skills/business-finance/SKILL.md`](skills/business-finance/SKILL.md) | Household budgets, debt, savings, giving, taxes, owner draws, pricing, quotes, invoicing, bookkeeping, bank reconciliation, 13-week cash flow, unit economics, estimated taxes, 1099-NEC, CPA handoff + `biz_calc.py` |
 | **Management** | [`skills/management/SKILL.md`](skills/management/SKILL.md) | Annual plans, quarterly OKRs, weekly KPI scorecards, SOPs, hiring scorecards, interviews, 30/60/90 onboarding, RACI, risk registers |
 | **Marketing** | [`skills/marketing/SKILL.md`](skills/marketing/SKILL.md) | ICP, positioning, honest competitor matrices, channel guardrails, landing-page audits, campaign briefs, funnels, A/B tests, FTC/CAN-SPAM checks |
 | **Sales** | [`skills/sales/SKILL.md`](skills/sales/SKILL.md) | Prospect qualification, pre-call research, discovery ladders, tailored demos, proposals/SOWs, objection handling, CRM hygiene, draft-only cold outreach |
@@ -35,6 +35,23 @@ git clone https://github.com/Students-of-Local/homobonus.git
 
 ### Plain Chat Assistants
 Upload or paste root `SKILL.md` plus whichever `skills/<domain>/SKILL.md` file matches your task (for example `skills/state-law/SKILL.md` + `skills/state-law/references/us-state-systems.md`).
+
+## Household and business cash
+
+The finance skill includes the MIT-licensed Erastus personal calculators. Python 3.11 or newer runs all 70 household tools offline. Each batch starts empty. Keep source documents private and pass only the fields needed on stdin. For example, two calls convert biweekly take-home pay into monthly income.
+
+```sh
+finance=skills/business-finance/scripts/finance.py
+python3 "$finance" schema budget_add_income
+python3 "$finance" batch <<'JSON'
+[{"tool":"budget_add_income","args":{"name":"Job","amount":900,"frequency":"biweekly"}},{"tool":"budget_summary","args":{}}]
+JSON
+python3 "$finance" reconcile <<'JSON'
+{"sales":"1000","business_costs":"100","draw_paid":"200","outside_income":"50","home_costs":"80","draw_received":"200"}
+JSON
+```
+
+The second example shows $700 more in the business and $170 more at home. The $200 draw cancels out of the $870 combined change. Mismatched draws stop the calculation. A rejected batch prints only an error and exits 2. Read the finance card for limits on tax years and jurisdictions.
 
 ## Deterministic Finance CLI (`biz_calc.py`)
 

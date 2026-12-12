@@ -9,7 +9,7 @@
     {
       "name": "homobonus",
       "source": "./",
-      "description": "Open-source business skill suite for AI assistants: US state law and government portal navigation, business law and contracts, business finance with deterministic calculators, management, marketing, sales, suppliers, and executive presentations."
+      "description": "Open-source business skill suite for AI assistants: US state law and government portal navigation, business law and contracts, personal and business finance with deterministic calculators, management, marketing, sales, suppliers, and executive presentations."
     }
   ]
 }
