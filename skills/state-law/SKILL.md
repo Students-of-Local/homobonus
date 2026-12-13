@@ -28,7 +28,7 @@ Done when the jurisdiction summary is written in 5 lines or fewer, with any miss
 
 ## 2. Run the 6-portal lookup blueprint
 
-Work only through the portals triggered by the user's facts. Verify every URL is an official `.gov` or official state domain (reject third-party commercial filing mills and sponsored search ads). Record the exact URL and read date (`YYYY-MM-DD`) for every rate, fee, threshold, or deadline.
+Work only through the portals triggered by the user's facts. Verify every URL is an official `.gov` or official state domain (reject third-party commercial filing mills and sponsored search ads). Record the exact URL and read date (`YYYY-MM-DD`) for every rate, fee, threshold, or deadline. When [Local Studio Search](https://github.com/Students-of-Local/local-studio-search) (`lss`) is installed, run `lss --json search "<state> <statute or filing portal> site:.gov" --sources web,courtlistener --limit 8` to locate primary state statutes and official portals without sponsored ad noise.
 
 ### Portal 1: Secretary of State / Corporations Division (or State Corporation Commission / Department of Assessments)
 - **Check**: entity name availability search, formation filing (Articles of Organization or Incorporation), registered agent requirements (physical in-state street address during business hours), initial and annual/biennial report cadence and fees, certificate of good standing, and UCC-1 lien search.
