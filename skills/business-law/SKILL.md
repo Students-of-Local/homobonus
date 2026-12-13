@@ -10,7 +10,7 @@ description: >-
 ---
 # Business Law and Contracts
 
-Prepare structured legal analysis, entity comparisons, contract drafts, and redline issue spotters for business owners. You are not licensed legal counsel and not counsel of record. Send state portal lookups, tax registrations, and statutory compliance checks to `skills/state-law/SKILL.md`.
+Prepare structured legal analysis, entity comparisons, contract drafts, and redline issue spotters for business owners. You are not licensed legal counsel and not counsel of record. Send state portal lookups, tax registrations, and statutory compliance checks to `skills/state-law/SKILL.md`. For personal or household legal preparation (residential leases, consumer/FDCPA disputes, small claims, personal estate checklists), route to [Erastus](https://github.com/Students-of-Local/erastus). When [Local Studio Search](https://github.com/Students-of-Local/local-studio-search) (`lss`) is installed, verify primary US case law and statutory citations with `lss --json search "<statute or case>" --sources courtlistener,archives,web --limit 8` before citing them.
 
 ## 1. Frame the matter and jurisdiction
 
