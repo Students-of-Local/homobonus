@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic repository validator for Students-of-Local/homobonus.
+"""Deterministic repository validator for Students-of-Local/ivo.
 
 Uses Python 3 standard library only. Exit code 0 on pass, 1 on failure.
 """
@@ -51,7 +51,7 @@ LOCAL_PATH_PATTERNS = (
 
 EM_EN_DASH_RE = re.compile(r"[\u2013\u2014]")
 SKILL_REF_RE = re.compile(
-    r"(?:(?<![A-Za-z0-9_./-])|(?<=<homobonus-dir>/))(skills/[a-z0-9-]+/(?:SKILL\.md|(?:references|templates|scripts)/[A-Za-z0-9._-]+))"
+    r"(?:(?<![A-Za-z0-9_./-])|(?<=<ivo-dir>/))(skills/[a-z0-9-]+/(?:SKILL\.md|(?:references|templates|scripts)/[A-Za-z0-9._-]+))"
 )
 LOCAL_ASSET_REF_RE = re.compile(r"(?<![A-Za-z0-9_./-])((?:references|templates|scripts)/[A-Za-z0-9._-]+)")
 TOKEN_ALNUM_RE = re.compile(r"[a-z0-9]+")
@@ -155,16 +155,16 @@ def run_checks(root: Path = REPO_ROOT, extra_blocked_tokens: Iterable[str] = ())
         hashlib.sha256(tok.lower().encode("utf-8")).hexdigest() for tok in extra_blocked_tokens
     )
 
-    # 1. Root SKILL.md == skills/homobonus/SKILL.md
+    # 1. Root SKILL.md == skills/ivo/SKILL.md
     root_skill = root / "SKILL.md"
-    router_skill = root / "skills" / "homobonus" / "SKILL.md"
+    router_skill = root / "skills" / "ivo" / "SKILL.md"
     if not root_skill.is_file():
         errors.append("missing root SKILL.md")
     if not router_skill.is_file():
-        errors.append("missing skills/homobonus/SKILL.md")
+        errors.append("missing skills/ivo/SKILL.md")
     if root_skill.is_file() and router_skill.is_file():
         if root_skill.read_bytes() != router_skill.read_bytes():
-            errors.append("root SKILL.md is not byte-identical to skills/homobonus/SKILL.md")
+            errors.append("root SKILL.md is not byte-identical to skills/ivo/SKILL.md")
 
     # 2 & 3. Validate every skills/*/SKILL.md front matter and referenced paths
     skills_dir = root / "skills"
@@ -246,8 +246,8 @@ def run_checks(root: Path = REPO_ROOT, extra_blocked_tokens: Iterable[str] = ())
         except json.JSONDecodeError as exc:
             errors.append(f"{rel_path}: invalid JSON ({exc})")
             continue
-        if data.get("name") != "homobonus":
-            errors.append(f"{rel_path}: expected name == 'homobonus', got {data.get('name')!r}")
+        if data.get("name") != "ivo":
+            errors.append(f"{rel_path}: expected name == 'ivo', got {data.get('name')!r}")
 
     for rel_path in MARKETPLACE_MANIFESTS:
         manifest = root / rel_path
@@ -261,9 +261,9 @@ def run_checks(root: Path = REPO_ROOT, extra_blocked_tokens: Iterable[str] = ())
             continue
         plugins = data.get("plugins")
         if not isinstance(plugins, list) or not any(
-            isinstance(p, dict) and p.get("name") == "homobonus" for p in plugins
+            isinstance(p, dict) and p.get("name") == "ivo" for p in plugins
         ):
-            errors.append(f"{rel_path}: plugins list must contain an entry with name == 'homobonus'")
+            errors.append(f"{rel_path}: plugins list must contain an entry with name == 'ivo'")
 
     return errors
 

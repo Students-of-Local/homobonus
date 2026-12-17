@@ -1,4 +1,4 @@
-"""Unit tests for Homobonus repository checks and biz_calc.py CLI."""
+"""Unit tests for Ivo repository checks and biz_calc.py CLI."""
 
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ class TestRepoCheck(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             copy_root = Path(tmp) / "repo"
             shutil.copytree(REPO_ROOT, copy_root, ignore=shutil.ignore_patterns(".git", "__pycache__"))
-            (copy_root / "SKILL.md").write_text("---\nname: homobonus\ndescription: Use when drifted.\n---\n", encoding="utf-8")
+            (copy_root / "SKILL.md").write_text("---\nname: ivo\ndescription: Use when drifted.\n---\n", encoding="utf-8")
             errors = check.run_checks(copy_root)
             self.assertTrue(any("not byte-identical" in e for e in errors), errors)
 

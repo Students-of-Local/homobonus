@@ -50,7 +50,7 @@ Use `skills/suppliers/references/supplier-rfq-template.md` so every supplier quo
 Compute apples-to-apples landed cost for every quote with `skills/business-finance/scripts/biz_calc.py`:
 
 ```bash
-python3 <homobonus-dir>/skills/business-finance/scripts/biz_calc.py landed-cost \
+python3 <ivo-dir>/skills/business-finance/scripts/biz_calc.py landed-cost \
   --unit-price <PRICE> --quantity <QTY> --freight <FREIGHT> \
   --tariff-rate <RATE> --customs-fees <FEES> --insurance <INS> \
   --packaging-per-unit <PKG> --tooling <TOOLING> --defect-rate <DEFECT> \
@@ -74,7 +74,7 @@ Before issuing a Purchase Order (PO) or Supply Agreement (cross-check `skills/bu
 - **Dual-sourcing & reorder point**: qualify a backup supplier for any SKU over 20% of revenue. Calculate safety stock and reorder triggers with:
 
 ```bash
-python3 <homobonus-dir>/skills/business-finance/scripts/biz_calc.py reorder \
+python3 <ivo-dir>/skills/business-finance/scripts/biz_calc.py reorder \
   --daily-sales <AVG> --lead-time-days <LEAD> \
   --max-daily-sales <MAX_SALES> --max-lead-time-days <MAX_LEAD> \
   --on-hand <CURRENT_STOCK>

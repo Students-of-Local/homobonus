@@ -1,17 +1,17 @@
 {
-  "name": "homobonus",
+  "name": "ivo",
   "version": "1.0.0",
   "description": "Open-source business skill suite for AI assistants: US state law and government portal navigation, business law and contracts, business finance with deterministic calculators, management, marketing, sales, suppliers, and executive presentations.",
   "author": {
     "name": "Students of Local",
     "url": "https://github.com/Students-of-Local"
   },
-  "homepage": "https://github.com/Students-of-Local/homobonus",
-  "repository": "https://github.com/Students-of-Local/homobonus",
+  "homepage": "https://github.com/Students-of-Local/ivo",
+  "repository": "https://github.com/Students-of-Local/ivo",
   "license": "MIT",
   "skills": "./skills",
   "interface": {
-    "displayName": "Homobonus",
+    "displayName": "Ivo",
     "shortDescription": "Practical business operations, US state systems, contracts, finance, and decks",
     "longDescription": "Open-source business skill suite for AI assistants: US state law and government portal navigation across all 50 states and DC, commercial contract review and drafting, deterministic financial calculators, management cadence, marketing, sales pipelines, supplier sourcing, and executive presentations.",
     "developerName": "Students of Local",
@@ -25,7 +25,7 @@
       "Review this MSA and flag liability, IP, and termination risks",
       "Calculate landed cost, gross margin, and break-even units for this product quote"
     ],
-    "websiteURL": "https://github.com/Students-of-Local/homobonus",
+    "websiteURL": "https://github.com/Students-of-Local/ivo",
     "brandColor": "#1B3A4B"
   }
 }

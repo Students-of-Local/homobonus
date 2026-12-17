@@ -1,4 +1,4 @@
-# Contributing to Homobonus
+# Contributing to Ivo
 
 Contributions are welcome for clearer state-system lookup guidance, tighter contract and finance checklists, bug fixes in `biz_calc.py`, and stronger tests.
 
@@ -19,10 +19,10 @@ python3 scripts/check.py
 python3 -m unittest discover -s tests
 ```
 
-Whenever you edit `skills/homobonus/SKILL.md`, copy it to the repository root `SKILL.md` so both files remain byte-identical:
+Whenever you edit `skills/ivo/SKILL.md`, copy it to the repository root `SKILL.md` so both files remain byte-identical:
 
 ```bash
-cp skills/homobonus/SKILL.md SKILL.md
+cp skills/ivo/SKILL.md SKILL.md
 ```
 
 ## Pull Requests

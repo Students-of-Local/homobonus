@@ -2,11 +2,11 @@
 
 ## Scope
 
-Homobonus is a skill suite and local calculator toolkit for business operations, US state-system navigation, commercial contracts, sales, suppliers, presentations, and business finance. It does not include telemetry, network daemons, or credential storage.
+Ivo is a skill suite and local calculator toolkit for business operations, US state-system navigation, commercial contracts, sales, suppliers, presentations, and business finance. It does not include telemetry, network daemons, or credential storage.
 
 ## Built-In Safety Boundaries
 
-Agents following Homobonus instructions must observe these hard stops:
+Agents following Ivo instructions must observe these hard stops:
 
 1. **No sensitive identifiers or secrets.** Never ask the user to paste, and never enter or store, Social Security numbers (SSNs), Employer Identification Numbers (EINs) in public files, full bank account or routing numbers, credit card numbers, passwords, or one-time passcodes (OTPs).
 2. **No autonomous filings, signing, or spending.** Never submit government filings, apply for licenses or tax accounts, sign contracts, open financial accounts, initiate payments, or send outreach emails or invoices on the user's behalf. Prepare drafts and checklists; the business owner executes.
