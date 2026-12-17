@@ -51,7 +51,7 @@ Done when no slide exceeds one primary visual/table plus concise takeaways, and 
 2. Render to PDF when requested using `skills/presentations/scripts/make_pdf.py`:
 
 ```bash
-python3 <homobonus-dir>/skills/presentations/scripts/make_pdf.py path/to/deck.html path/to/deck.pdf
+python3 <ivo-dir>/skills/presentations/scripts/make_pdf.py path/to/deck.html path/to/deck.pdf
 ```
 
 3. **Verify before reporting done**:

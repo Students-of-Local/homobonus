@@ -1,14 +1,28 @@
-# Homobonus
+<p align="center"><img src="brand/logo.svg" width="96" alt="Ivo geometric scales mark"></p>
+
+# Ivo
 
 An open-source Agent Skills suite and deterministic calculator toolkit for running a real business: US state-law and government portal navigation across all 50 states and DC, commercial contracts, personal and business finance, management, marketing, sales, supplier procurement, and executive presentations.
 
 Built for AI assistants that should verify primary `.gov` rules, compute numbers instead of eyeballing them, and stop before signing, filing, spending, or sending.
 
+## 1-Minute Install & Quickstart
+
+```sh
+npx skills add Students-of-Local/ivo
+```
+
+Or clone and verify offline:
+
+```sh
+git clone https://github.com/Students-of-Local/ivo.git && cd ivo && python3 scripts/check.py && python3 -m unittest discover -s tests -v
+```
+
 ## What Is Included
 
 | Skill | Path | What It Covers |
 | --- | --- | --- |
-| **Router** | [`skills/homobonus/SKILL.md`](skills/homobonus/SKILL.md) (mirrored at [`SKILL.md`](SKILL.md)) | Domain routing, multi-skill workflows, and 6 mandatory guardrails |
+| **Router** | [`skills/ivo/SKILL.md`](skills/ivo/SKILL.md) (mirrored at [`SKILL.md`](SKILL.md)) | Domain routing, multi-skill workflows, and 6 mandatory guardrails |
 | **US State Law** | [`skills/state-law/SKILL.md`](skills/state-law/SKILL.md) | 6-portal lookup blueprint for any US state + DC (SOS, Revenue/Nexus, Labor/SUTA/Workers' Comp, Licenses/Zoning, Primary Statutes, AG Privacy/Auto-Renewal) + federal agencies |
 | **Business Law** | [`skills/business-law/SKILL.md`](skills/business-law/SKILL.md) | Entity choice, corporate hygiene, MSA/SOW/SaaS/NDA/contractor/employment/lease/supply/founder contract drafting and redlines, trademarks, IP |
 | **Personal and Business Finance** | [`skills/business-finance/SKILL.md`](skills/business-finance/SKILL.md) | Household budgets, debt, savings, giving, taxes, owner draws, pricing, quotes, invoicing, bookkeeping, bank reconciliation, 13-week cash flow, unit economics, estimated taxes, 1099-NEC, CPA handoff + `biz_calc.py` |
@@ -22,15 +36,15 @@ Built for AI assistants that should verify primary `.gov` rules, compute numbers
 
 ### Claude Code
 ```bash
-claude plugin marketplace add Students-of-Local/homobonus
-claude plugin install homobonus@students-of-local
+claude plugin marketplace add Students-of-Local/ivo
+claude plugin install ivo@students-of-local
 ```
 
 ### Antigravity / Codex / Cursor (local clone)
 Clone the repository and point your assistant's skills or plugins folder at `skills/` (or install from the repo's `.codex-plugin/plugin.json` or `.cursor-plugin/plugin.json` manifest):
 
 ```bash
-git clone https://github.com/Students-of-Local/homobonus.git
+git clone https://github.com/Students-of-Local/ivo.git
 ```
 
 ### Plain Chat Assistants
@@ -95,8 +109,23 @@ python3 -m unittest discover -s tests -v
 
 ## Legal, Tax, and Execution Disclaimer
 
-Homobonus is an open-source operational guide and calculation toolkit, **not** a law firm, licensed attorney, CPA, tax preparer, or customs broker. State tax rates, nexus thresholds, filing fees, labor standards, privacy thresholds, and tariff schedules change frequently. Always verify current rules directly on official `.gov` portals and consult a licensed attorney, CPA, or customs broker in your jurisdiction before signing agreements, making tax elections, or filing with government agencies.
+Ivo is an open-source operational guide and calculation toolkit, **not** a law firm, licensed attorney, CPA, tax preparer, or customs broker. State tax rates, nexus thresholds, filing fees, labor standards, privacy thresholds, and tariff schedules change frequently. Always verify current rules directly on official `.gov` portals and consult a licensed attorney, CPA, or customs broker in your jurisdiction before signing agreements, making tax elections, or filing with government agencies.
 
 ## License
 
 MIT License. Copyright (c) 2026 Students of Local. See [`LICENSE`](LICENSE).
+
+## 6-Saint Domain Boundaries, Model Floor & Default Tooling (LSS / LSB / LSC)
+
+Ivo (`Ivo (Business & Law)`) is named after **St. Ivo**, patron of lawyers, advocates, and legal justice (formerly `Homobonus`, combining `Erastus`). Model floor: `DeepSeek-V4.1-Flash-1214` through frontier models (`<=3B` local models live in [project-90-public](https://github.com/Students-of-Local/project-90-public)).
+
+| Saint | Easy name | Owns |
+| --- | --- | --- |
+| **ivo** (this pack) | Ivo (Business & Law) | Business operations, personal finance, tax, contracts, US state law, career, suppliers, legal prep |
+| **hildegard** | Hildegard (Creative) | Pure creative works: posters, logos, film, animation, photo/video edits, audio, music, creative 3D |
+| **kolbe** | Kolbe (Software & AI) | Software engineering, web design & UI/UX, AI/ML & agents, ultrafast perf, reliability, security |
+| **dunstan** | Dunstan (Physical & Hardware) | Hardware, RTL/FPGA, KiCad PCBs/Backplane, CAD, 3D printing, DFM, BOMs, enclosures, architecture |
+| **aquinas** | Aquinas (Academic) | Academic research, citations, courses, exams, flashcards, Socratic study |
+| **albertus** | Albertus (Science) | Frontier chemistry, biology, physics, and mathematical/algorithmic discovery |
+
+- **Default tooling stack:** Use **LSS** ([local-studio-search](https://github.com/Students-of-Local/local-studio-search) / `lss`) to verify primary `.gov` statutes, SOS portals, and USITC tariff schedules; use **LSB / LSC** ([local-studio-use](https://github.com/Students-of-Local/local-studio-use)) for portal lookups and PDF/deck visual checks (falling back cleanly to standard local tools).

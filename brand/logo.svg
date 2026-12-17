@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Ivo</title>
+  <rect x="29" y="10" width="6" height="38" fill="#1E293B"/>
+  <rect x="14" y="48" width="36" height="6" fill="#1E293B"/>
+  <rect x="10" y="18" width="44" height="5" fill="#B45309"/>
+  <polygon points="10,23 22,23 16,35" fill="#1E293B"/>
+  <polygon points="42,23 54,23 48,35" fill="#1E293B"/>
+</svg>

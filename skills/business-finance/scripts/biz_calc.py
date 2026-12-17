@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic business finance and procurement calculator for Homobonus.
+"""Deterministic business finance and procurement calculator for Ivo.
 
 Uses Python standard library only with exact decimal.Decimal arithmetic.
 Supports human-readable output and --json.

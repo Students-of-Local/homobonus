@@ -1,17 +1,17 @@
 {
-  "name": "homobonus",
-  "displayName": "Homobonus",
+  "name": "ivo",
+  "displayName": "Ivo",
   "version": "1.0.0",
   "description": "Open-source business skill suite for AI assistants: US state law and government portal navigation, business law and contracts, business finance with deterministic calculators, management, marketing, sales, suppliers, and executive presentations.",
   "author": {
     "name": "Students of Local",
     "url": "https://github.com/Students-of-Local"
   },
-  "homepage": "https://github.com/Students-of-Local/homobonus",
-  "repository": "https://github.com/Students-of-Local/homobonus",
+  "homepage": "https://github.com/Students-of-Local/ivo",
+  "repository": "https://github.com/Students-of-Local/ivo",
   "license": "MIT",
-  "documentationUrl": "https://github.com/Students-of-Local/homobonus#readme",
-  "supportUrl": "https://github.com/Students-of-Local/homobonus/issues",
+  "documentationUrl": "https://github.com/Students-of-Local/ivo#readme",
+  "supportUrl": "https://github.com/Students-of-Local/ivo/issues",
   "skills": "./skills/",
   "keywords": [
     "business",

@@ -35,8 +35,8 @@ Use a private local job folder, one writer and two redacted exports. After an in
 ## 1. Price and quote
 
 - Gather scope, estimated hours or unit COGS, target hourly rate or target gross margin, client budget, and pricing model (hourly, fixed fee, value-based, retainer, SaaS tier, or physical product). Ask for the target rate or margin; never invent one.
-- **Services**: run `python3 <homobonus-dir>/skills/business-finance/scripts/biz_calc.py quote --hours <H> --rate <R> --mode <hourly|fixed> --buffer 1.2 --passthrough <P>`. Fixed-fee quotes default to a 1.2x scope-drift buffer unless the user specifies another buffer. Add pass-through costs at actual cost.
-- **Physical goods**: compute full landed cost first via `python3 <homobonus-dir>/skills/business-finance/scripts/biz_calc.py landed-cost ...`, then verify gross margin and markup via `skills/business-finance/scripts/biz_calc.py margin`. Never confuse markup (profit / cost) with gross margin (profit / price).
+- **Services**: run `python3 <ivo-dir>/skills/business-finance/scripts/biz_calc.py quote --hours <H> --rate <R> --mode <hourly|fixed> --buffer 1.2 --passthrough <P>`. Fixed-fee quotes default to a 1.2x scope-drift buffer unless the user specifies another buffer. Add pass-through costs at actual cost.
+- **Physical goods**: compute full landed cost first via `python3 <ivo-dir>/skills/business-finance/scripts/biz_calc.py landed-cost ...`, then verify gross margin and markup via `skills/business-finance/scripts/biz_calc.py margin`. Never confuse markup (profit / cost) with gross margin (profit / price).
 - **Over-budget quote**: present the calculated price honestly, then offer reduced scope or phased milestones. Trade scope, never the base rate.
 - **Payment structure**: require a deposit before work starts (commonly 30% to 50%), then tie every remaining payment to a verifiable deliverable milestone.
 
@@ -72,11 +72,11 @@ Done when ending ledger balance equals bank statement balance, non-P&L transfers
 
 Compute every metric deterministically with `skills/business-finance/scripts/biz_calc.py` (use `--json` when feeding reports or decks):
 
-- **Gross margin & markup**: `python3 <homobonus-dir>/skills/business-finance/scripts/biz_calc.py margin --price <P> --cost <C>`
-- **Break-even**: `python3 <homobonus-dir>/skills/business-finance/scripts/biz_calc.py breakeven --fixed-costs <F> --price <P> --variable-cost <V>`
-- **Burn & runway**: `python3 <homobonus-dir>/skills/business-finance/scripts/biz_calc.py runway --cash <CASH> --monthly-revenue <REV> --monthly-expenses <EXP>`
-- **SaaS / customer unit economics**: `python3 <homobonus-dir>/skills/business-finance/scripts/biz_calc.py unit-econ --arpa <ARPA> --gross-margin <GM> --monthly-churn <CHURN> --cac <CAC>` (outputs LTV, LTV:CAC ratio, and CAC payback months)
-- **Inventory landed cost & reorder point**: `python3 <homobonus-dir>/skills/business-finance/scripts/biz_calc.py landed-cost ...` and `python3 <homobonus-dir>/skills/business-finance/scripts/biz_calc.py reorder ...`
+- **Gross margin & markup**: `python3 <ivo-dir>/skills/business-finance/scripts/biz_calc.py margin --price <P> --cost <C>`
+- **Break-even**: `python3 <ivo-dir>/skills/business-finance/scripts/biz_calc.py breakeven --fixed-costs <F> --price <P> --variable-cost <V>`
+- **Burn & runway**: `python3 <ivo-dir>/skills/business-finance/scripts/biz_calc.py runway --cash <CASH> --monthly-revenue <REV> --monthly-expenses <EXP>`
+- **SaaS / customer unit economics**: `python3 <ivo-dir>/skills/business-finance/scripts/biz_calc.py unit-econ --arpa <ARPA> --gross-margin <GM> --monthly-churn <CHURN> --cac <CAC>` (outputs LTV, LTV:CAC ratio, and CAC payback months)
+- **Inventory landed cost & reorder point**: `python3 <ivo-dir>/skills/business-finance/scripts/biz_calc.py landed-cost ...` and `python3 <ivo-dir>/skills/business-finance/scripts/biz_calc.py reorder ...`
 - Always add a 3-case sensitivity table (downside, base, upside) varying the two biggest drivers (price/volume or churn/CAC) so decisions do not hinge on a single point estimate.
 
 Done when every ratio cites its exact formula, time period, and denominator, with zero hand-waved estimates.
