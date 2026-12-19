@@ -14,6 +14,20 @@ class RouterTests(unittest.TestCase):
         routes = {lane: task.lower() for task, lane in re.findall(
             r"^\| ([^|]+) \| `skills/([\w-]+)/SKILL.md`", table, re.MULTILINE)}
         expected = set("state-law business-law personal-legal business-finance careers management marketing sales suppliers presentations".split())
+        for lane, task in {
+            "business-finance": "savings, giving",
+            "marketing": "landing page copy audits",
+            "careers": "candidate interview",
+            "management": "hiring interviews",
+            "business-law": "commercial leases",
+            "personal-legal": "residential leases",
+            "state-law": "permits",
+            "sales": "crm",
+            "presentations": "board",
+            "suppliers": "incoterms",
+        }.items():
+            self.assertIn(task, routes[lane], lane)
+        self.assertRegex(entry, r"Job offer.*personal-legal.*clawbacks")
         self.assertEqual(set(routes), expected)
         for lane in expected:
             self.assertTrue((ROOT / "skills" / lane / "SKILL.md").is_file(), lane)
