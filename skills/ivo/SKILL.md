@@ -9,34 +9,34 @@ description: >-
 ---
 # Ivo
 
-Unified business, personal finance, taxes, careers, and legal skill suite backed by deterministic Python math engines (combining Ivo and Erastus). Route every request to the matching sub-skill below, and enforce the six core rules across every domain. All relative `skills/...` paths resolve from the Ivo installation root (`<ivo-dir>`).
+Resolve `skills/` from the Ivo root. Apply the six core rules across domains.
 
 ## 1. Route the request
 
 Read the matching sub-skill before giving substantive advice or drafting deliverables. Done when every active domain in the user's request has a loaded sub-skill.
 
-| Domain | Sub-skill | Load when the user asks about |
-| --- | --- | --- |
-| US state laws & government portals | `skills/state-law/SKILL.md` | State or local entity filing, registered agents, sales and use tax, economic nexus, franchise or gross receipts tax, SUTA, workers' comp, state labor rules, licenses, permits, zoning, statutory lookup, or state AG privacy and consumer rules |
-| Business law & contracts | `skills/business-law/SKILL.md` | Entity choice, corporate hygiene, MSAs, SOWs, SaaS ToS, NDAs, contractor or employment agreements, commercial leases, supply agreements, founder vesting, redlines, trademarks, or IP ownership |
-| Personal legal & rights prep | `skills/personal-legal/SKILL.md` | Personal legal issue-spotting, rights and demand letters, consumer, warranty, or debt-collection disputes, landlord-tenant leases, personal employment or severance review, small-claims prep, or statutory research |
-| Personal & business finance and taxes | `skills/business-finance/SKILL.md` | Household budgets, debt payoff, savings, giving, aid/benefits, personal federal/state/local taxes, owner draws, pricing, quoting, invoicing, bookkeeping, P&L, cash flow, unit economics, break-even, runway, estimated taxes, 1099-NEC, or CPA prep |
-| Careers & compensation | `skills/careers/SKILL.md` | Resumes, CVs, cover letters, federal or private job applications, ATS keyword alignment, interview prep, or total-compensation offer comparisons |
-| Management & operations | `skills/management/SKILL.md` | Operating cadence, OKRs, weekly KPI scorecards, SOPs, hiring scorecards, interviews, 30/60/90 onboarding, performance feedback, RACI, project governance, or risk registers |
-| Marketing & positioning | `skills/marketing/SKILL.md` | ICP definition, positioning, competitor matrices, channel selection, landing page copy audits, campaign briefs, funnel metrics, A/B testing, or FTC ad compliance |
-| Sales & proposals | `skills/sales/SKILL.md` | Prospect qualification, discovery calls, demos, proposals, SOWs, objection handling, CRM pipeline hygiene, cold outreach drafts, or renewal and expansion reviews |
-| Suppliers & procurement | `skills/suppliers/SKILL.md` | Domestic or international sourcing, manufacturer vetting, RFQs, Incoterms, landed cost, HS tariffs, MOQs, golden samples, AQL inspection, defect remedies, or safety stock |
-| Presentations & decks | `skills/presentations/SKILL.md` | Investor pitch decks, board updates, client sales decks, QBRs, executive reviews, slide narratives, HTML decks, or print-to-PDF exports |
+| Request | Open |
+| --- | --- |
+| State and local portals, filings, registered agents, nexus, taxes, labor, permits, zoning, privacy and statutes | `skills/state-law/SKILL.md` |
+| Business entities, contracts, NDAs, SOWs, employment agreements, leases, equity, redlines and IP | `skills/business-law/SKILL.md` |
+| Personal rights, consumer and debt disputes, leases, employment, severance and small claims | `skills/personal-legal/SKILL.md` |
+| Personal and business budgets, debt, aid, taxes, pricing, invoicing, bookkeeping, runway and CPA prep | `skills/business-finance/SKILL.md` |
+| Resumes, CVs, cover letters, ATS, applications, interviews and compensation | `skills/careers/SKILL.md` |
+| Operations, OKRs, KPIs, SOPs, hiring, onboarding, performance, RACI and risk | `skills/management/SKILL.md` |
+| Positioning, competition, campaigns, funnels, A/B tests and FTC compliance | `skills/marketing/SKILL.md` |
+| Sales discovery, demos, proposals, SOWs, CRM, cold outreach, renewals and expansion | `skills/sales/SKILL.md` |
+| Supplier vetting, RFQs, Incoterms, landed cost, tariffs, MOQs, AQL, defects and stock | `skills/suppliers/SKILL.md` |
+| Investor, board, executive and client decks, QBRs, HTML and PDF | `skills/presentations/SKILL.md` |
 
 ## 2. Coordinate multi-skill workflows
 
-When a task crosses domains, run the sub-skills in sequence and carry verified outputs forward. Done when each upstream fact (jurisdiction, numbers, scope) feeds the downstream deliverable without contradiction.
+Carry verified jurisdiction, figures and scope from one guide to the next.
 
-- **Launching a business in a US state**: `skills/business-law/SKILL.md` (entity choice, operating agreement) -> `skills/state-law/SKILL.md` (6-portal state and local lookup) -> `skills/business-finance/SKILL.md` (bank setup, ledger, pricing, estimated tax reserve).
-- **Personal dispute or lease/employment review**: `skills/personal-legal/SKILL.md` (chronology, contract clauses, rights letter draft, attorney handoff triggers) -> `skills/state-law/SKILL.md` (verify state/municipal statutes live with read dates).
-- **Job offer and household budget planning**: `skills/careers/SKILL.md` (resume, total-comp comparison) -> `skills/business-finance/SKILL.md` (`skills/business-finance/scripts/finance.py` tax, budget, and debt math) -> `skills/personal-legal/SKILL.md` (review non-compete, IP, or clawback clauses).
-- **Onboarding a physical-goods supplier**: `skills/suppliers/SKILL.md` (vetting, RFQ, Incoterms, AQL) -> `skills/business-finance/SKILL.md` (`skills/business-finance/scripts/biz_calc.py landed-cost`, `margin`, `reorder`) -> `skills/business-law/SKILL.md` (supply agreement, IP and mold ownership).
-- **Quarterly financial and board review**: `skills/business-finance/SKILL.md` (reconciled P&L, cash flow, runway, unit economics) -> `skills/management/SKILL.md` (KPI scorecard, OKR grading, risk register) -> `skills/presentations/SKILL.md` (board deck and PDF).
+- Company launch. Choose the entity and agreement, check six state and local portals, then set up banking, books, pricing and tax reserves.
+- Personal disputes. Review chronology, clauses and attorney handoff triggers before checking current state and municipal statutes.
+- Job offer. Compare compensation, compute taxes, budget and debt, then review noncompetes, IP and clawbacks.
+- Suppliers. Vet quotes, terms and inspection, run `skills/business-finance/scripts/biz_calc.py` for landed cost, margin and reorder, then check contracts and mold ownership.
+- Board review. Reconcile financials before reporting KPIs, OKRs and risks in the deck.
 
 ## 3. Core rules (apply in every sub-skill)
 
