@@ -18,11 +18,11 @@ Read the matching sub-skill before giving substantive advice or drafting deliver
 | Request | Open |
 | --- | --- |
 | State and local portals, filings, registered agents, nexus, taxes, labor, permits, zoning, privacy and statutes | `skills/state-law/SKILL.md` |
-| Business entities, contracts, NDAs, SOWs, employment agreements, leases, equity, redlines and IP | `skills/business-law/SKILL.md` |
-| Personal rights, consumer and debt disputes, leases, employment, severance and small claims | `skills/personal-legal/SKILL.md` |
+| Business entities, contracts, NDAs, SOWs, employment agreements, commercial leases, equity, redlines and IP | `skills/business-law/SKILL.md` |
+| Personal rights, consumer and debt disputes, residential leases, employment, severance and small claims | `skills/personal-legal/SKILL.md` |
 | Personal and business budgets, debt, aid, taxes, pricing, invoicing, bookkeeping, runway and CPA prep | `skills/business-finance/SKILL.md` |
-| Resumes, CVs, cover letters, ATS, applications, interviews and compensation | `skills/careers/SKILL.md` |
-| Operations, OKRs, KPIs, SOPs, hiring, onboarding, performance, RACI and risk | `skills/management/SKILL.md` |
+| Resumes, CVs, cover letters, ATS, applications, candidate interview prep and compensation | `skills/careers/SKILL.md` |
+| Operations, OKRs, KPIs, SOPs, hiring interviews, onboarding, performance, RACI and risk | `skills/management/SKILL.md` |
 | Positioning, competition, campaigns, funnels, A/B tests and FTC compliance | `skills/marketing/SKILL.md` |
 | Sales discovery, demos, proposals, SOWs, CRM, cold outreach, renewals and expansion | `skills/sales/SKILL.md` |
 | Supplier vetting, RFQs, Incoterms, landed cost, tariffs, MOQs, AQL, defects and stock | `skills/suppliers/SKILL.md` |
@@ -33,7 +33,7 @@ Read the matching sub-skill before giving substantive advice or drafting deliver
 Carry verified jurisdiction, figures and scope from one guide to the next.
 
 - Company launch. Choose the entity and agreement, check six state and local portals, then set up banking, books, pricing and tax reserves.
-- Personal disputes. Review chronology, clauses and attorney handoff triggers before checking current state and municipal statutes.
+- For personal disputes, lease or employment reviews, use personal-legal for chronology, clauses and attorney handoff triggers, then state-law for live state and municipal statutes.
 - Job offer. Compare compensation, compute taxes, budget and debt, then review noncompetes, IP and clawbacks.
 - Suppliers. Vet quotes, terms and inspection, run `skills/business-finance/scripts/biz_calc.py` for landed cost, margin and reorder, then check contracts and mold ownership.
 - Board review. Reconcile financials before reporting KPIs, OKRs and risks in the deck.
